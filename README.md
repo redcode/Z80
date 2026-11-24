@@ -671,6 +671,7 @@ This emulator has been used by the following projects (listed in alphabetical or
 * **PC-8031 Emulator** <sub>_by [shippoiincho](https://github.com/shippoiincho)_</sub> ⟩ [GitHub](https://github.com/shippoiincho/nise8031)
 * **pico-sorcerer-2** <sub>_by [fruit-bat](https://github.com/fruit-bat)_</sub> ⟩ [GitHub](https://github.com/fruit-bat/pico-sorcerer-2)
 * **pico-zxspectrum** <sub>_by [fruit-bat](https://github.com/fruit-bat)_</sub> ⟩ [GitHub](https://github.com/fruit-bat/pico-zxspectrum)
+* **Picomenu** <sub>_by [Scott Ralph](https://github.com/tukicat)_</sub> ⟩ [GitHub](https://github.com/tukicat/Picomenu)
 * **[picoZ80](https://eaw.app/picoz80)** <sub>_by [Philip Smart](https://eaw.app/contact)_</sub>
 * **PSModern** <sub>_by [carbiecarbie](https://github.com/carbiecarbie)_</sub> ⟩ [GitHub](https://github.com/carbiecarbie/psmodern)
 * **RadZ80** <sub>_by [RadAd](https://github.com/RadAd)_</sub> ⟩ [GitHub](https://github.com/RadAd/RadZ80)
