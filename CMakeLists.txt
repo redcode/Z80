@@ -8,7 +8,7 @@
 # Released under the terms of the GNU Lesser General Public License v3.
 
 cmake_minimum_required(
-	# 3.14: install(TARGETS ARCHIVE [DESTINATION])
+	# 3.14: install(TARGETS ARCHIVE [DESTINATION <dir>])
 	VERSION 3.14...${CMAKE_VERSION})
 
 if(	CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR AND
@@ -451,10 +451,10 @@ if(${PROJECT_NAME}_WITH_TESTING_TOOL)
 			message(WARNING
 				"libzip or zlib could not be found on your system, which causes "
 				"`test-Z80` to be built without archive extraction support. "
-				"In this case, the build system normally extracts compressed test "
-				"files so that `test-Z80` can use them later, but this step has "
-				"failed because the version of CMake you are using is too old and "
-				"does not support archive extraction.\n"
+				"In this case, the build system normally extracts the test files "
+				"that are compressed so that `test-Z80` can use them later, but "
+				"this step has failed because the version of CMake you are using "
+				"is too old and does not support archive extraction.\n"
 				"To fix this, extract all archives with the \".tar.gz\" or \".zip\" "
 				"extension located under "
 				"\"${CMAKE_CURRENT_BINARY_DIR}/depot/software/**/\".")
