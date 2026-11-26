@@ -324,6 +324,25 @@ if(${PROJECT_NAME}_WITH_HTML_DOCUMENTATION OR ${PROJECT_NAME}_WITH_PDF_DOCUMENTA
 	add_subdirectory(documentation)
 endif()
 
+if(${PROJECT_NAME}_WITH_STEP_TESTING_TOOL OR ${PROJECT_NAME}_WITH_TESTING_TOOL)
+	function(_install_tool _name _component)
+		install(TARGETS ${_name}
+			RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+			COMPONENT ${_component}
+			EXCLUDE_FROM_ALL)
+
+		set(_manpage_in_path "${CMAKE_CURRENT_SOURCE_DIR}/documentation/${_name}.1.in")
+		set(_manpage_path "${CMAKE_CURRENT_BINARY_DIR}/${_name}.1")
+		file(TIMESTAMP "${_manpage_in_path}" MANPAGE_DATE "%Y-%m-%d" UTC)
+		configure_file("${_manpage_in_path}" "${_manpage_path}" @ONLY)
+
+		install(FILES "${_manpage_path}"
+			DESTINATION "${CMAKE_INSTALL_MANDIR}/man1"
+			COMPONENT ${_component}
+			EXCLUDE_FROM_ALL)
+	endfunction()
+endif()
+
 if(${PROJECT_NAME}_WITH_STEP_TESTING_TOOL)
 	find_package(cJSON	  REQUIRED)
 	find_package(Z80InsnClock REQUIRED)
@@ -335,10 +354,7 @@ if(${PROJECT_NAME}_WITH_STEP_TESTING_TOOL)
 		step-test-${PROJECT_NAME} PRIVATE
 		$<$<BOOL:${${PROJECT_NAME}_WITH_EXECUTE}>:STEP_TEST_Z80_WITH_EXECUTE>)
 
-	install(TARGETS step-test-${PROJECT_NAME}
-		RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-		COMPONENT ${PROJECT_NAME}_Testing
-		EXCLUDE_FROM_ALL)
+	_install_tool(step-test-${PROJECT_NAME} ${PROJECT_NAME}_Testing)
 endif()
 
 if(${PROJECT_NAME}_WITH_TESTING_TOOL)
@@ -359,10 +375,7 @@ if(${PROJECT_NAME}_WITH_TESTING_TOOL)
 		target_compile_definitions(test-${PROJECT_NAME} PRIVATE TEST_Z80_WITH_EXECUTE)
 	endif()
 
-	install(TARGETS test-${PROJECT_NAME}
-		RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-		COMPONENT ${PROJECT_NAME}_Testing
-		EXCLUDE_FROM_ALL)
+	_install_tool(test-${PROJECT_NAME} ${PROJECT_NAME}_Testing)
 
 	if(${PROJECT_NAME}_FETCH_TEST_FILES)
 		function(_fetch_files _list_path _location _destination_dir)

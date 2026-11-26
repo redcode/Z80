@@ -1,0 +1,82 @@
+.TH STEP-TEST-Z80 1 "@MANPAGE_DATE@" "@PROJECT_NAME@ @PROJECT_VERSION@" "User Commands"
+.SH NAME
+step-test-Z80 \- verify single-step Z80 tests
+.SH SYNOPSIS
+.B step-test-Z80
+.RI [ options ]
+.IR JSON-file ...
+.SH DESCRIPTION
+.B step-test-Z80
+reads single-step Z80 test files in JSON format and runs each test on the
+.B Z80
+emulator, comparing the resulting CPU state, memory, bus activity and I/O
+traffic against the values recorded in the file.  It is the reference consumer
+of the test corpus produced by
+.BR z80-single-step-tests (1)
+and by the SingleStepTests/z80 project.
+.PP
+Each JSON file contains an array of tests, one per instruction.  A file name of
+.B \-
+reads the tests from standard input instead.
+.SH OPTIONS
+.TP
+.B "\-V, \-\-version"
+Print version and copyright information and exit.
+.TP
+.B "\-h, \-\-help"
+Print a help message and exit.
+.TP
+.BI "\-m, \-\-model " model
+Select the CPU model to emulate.  See
+.BR "CPU MODELS" .
+.TP
+.B "\-p, \-\-pins"
+Additionally compare the state of the address bus, data bus and control pins
+recorded in the
+.B cycles
+field.
+.TP
+.B "\-r, \-\-run"
+Use
+.B z80_run
+instead of
+.B z80_execute
+to run the emulator.  This option is available only when the
+.B Z80
+library has been built with the
+.B z80_execute
+function.
+.TP
+.BI "\-s, \-\-spec " spec
+Select the test format specification.  The valid values are
+.B v1
+and
+.BR v2
+(the default).
+.TP
+.B "\-t, \-\-test-format"
+Check that each JSON file is well-formed and follows the expected format, then
+exit without running the tests.
+.TP
+.BI "\-v, \-\-verbosity " level
+Set the verbosity level, from 0 (quiet) to 2 (most verbose; default: 2).
+.SH CPU MODELS
+.TP
+.B zilog-nmos
+Zilog Z80 NMOS (the default).
+.TP
+.B zilog-cmos
+Zilog Z80 CMOS.
+.TP
+.B nec-nmos
+NEC NMOS.
+.SH EXIT STATUS
+.B 0
+if all tests passed,
+.B 1
+if any test failed or an error occurred.
+.SH AUTHOR
+Manuel Sainz de Baranda y Goñi <manuel@zxe.io>.
+.SH SEE ALSO
+.BR test-Z80 (1),
+.BR z80-single-step-tests (1).

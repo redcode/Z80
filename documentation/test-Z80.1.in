@@ -1,0 +1,256 @@
+.TH TEST-Z80 1 "@MANPAGE_DATE@" "@PROJECT_NAME@ @PROJECT_VERSION@" "User Commands"
+.SH NAME
+test-Z80 \- run Z80 instruction-set exercisers on the Z80 emulator
+.SH SYNOPSIS
+.B test-Z80
+.RI [ options ]
+.B \-\-all
+.RI [ test ...]
+.br
+.B test-Z80
+.RI [ options ]
+.IR test ...
+.SH DESCRIPTION
+.B test-Z80
+runs a selection of the well-known Z80 instruction-set exerciser programs on
+the
+.B Z80
+emulator and checks that each one produces the expected text output and runs
+for the expected number of clock cycles.  The programs are selected by number;
+see
+.BR TESTS .
+.PP
+Each program is loaded from a file, or from inside an archive.  By default the
+files are looked up in the current directory; when
+.B \-\-path
+is given, the specified directories are searched first, and the current
+directory is tried last.
+.PP
+The test files are not distributed as part of the
+.B Z80
+package and must be downloaded from the Internet.  The
+.B \-\-list-files
+option prints the list of files required to run all the tests; prepending
+https://zxe.io/depot/ to each printed line yields its download URL.
+.PP
+By default the emulated machine resembles a Sinclair ZX Spectrum 48K with no
+devices connected: bytes read from even and odd I/O ports are 191 and 255,
+respectively, and can be changed with
+.B \-\-in-even
+and
+.BR \-\-in-odd .
+.SH OPTIONS
+.TP
+.B "\-V, \-\-version"
+Print version and copyright information and exit.
+.TP
+.BI "\-0, \-\-in-even " number
+Set the byte returned when reading from even I/O ports (default: 191).
+.TP
+.BI "\-1, \-\-in-odd " number
+Set the byte returned when reading from odd I/O ports (default: 255).
+.TP
+.B "\-a, \-\-all"
+Run all tests.  Tests named explicitly are still run first and are not run a
+second time.
+.TP
+.B "\-h, \-\-help"
+Print a help message and exit.
+.TP
+.B "\-l, \-\-list-files"
+List the files required to run all the tests and exit.
+.TP
+.BI "\-m, \-\-model " model
+Select the CPU model to emulate.  See
+.BR "CPU MODELS" .
+.TP
+.BI "\-p, \-\-path " path
+Add a directory in which the program looks for the test files.  The option may
+be repeated.
+.TP
+.B "\-r, \-\-run"
+Use
+.B z80_run
+instead of
+.B z80_execute
+to run the emulator.  This option is available only when the
+.B Z80
+library has been built with the
+.B z80_execute
+function.
+.TP
+.BI "\-v, \-\-verbosity " level
+Set the verbosity level, from 0 (quiet) to 4 (most verbose; default: 4).
+Level 4 prints the text output produced by the test programs.
+.SH CPU MODELS
+.TP
+.B zilog-nmos
+Zilog Z80 NMOS (the default).
+.TP
+.B zilog-cmos
+Zilog Z80 CMOS.
+.TP
+.B nec-nmos
+NEC NMOS.
+.TP
+.B st-cmos
+SGS-Thomson CMOS.
+.SH TESTS
+The test programs belong to three classic Z80 test suites:
+.PP
+.B "Z80 Instruction Set Exerciser"
+by
+.BR "Frank D. Cringle" :
+the oldest of the three, born in the CP/M era and distributed with his Yaze
+emulator.  It puts every instruction through a cycle of self-tests and checks
+the results against those obtained on real hardware.  It comes in two
+flavours \(em one that exercises the documented flags and one that exercises
+them all.  Jonathan
+Graham Harston gathered the versions and ported them to the ZX Spectrum, Jan
+Bobrowski later fixed and trimmed them, and Patrik Rak reworked the full
+exerciser into a
+.BR "version 2" .
+.RS
+.TP
+.B 00
+the documented exerciser, Cringle's CP/M original (1998-01-28).
+.TP
+.B 01
+the documented exerciser, Harston's ZX Spectrum version (2018).
+.TP
+.B 02
+the full exerciser, Cringle's CP/M original (1998-01-28).
+.TP
+.B 03
+the full exerciser, Bobrowski's ZX Spectrum fix (2009).
+.TP
+.B 04
+the full exerciser narrowed to the
+.B BIT
+instructions, Bobrowski's ZX Spectrum version (2011).
+.TP
+.B 05
+the full exerciser, Harston's ZX Spectrum version (2017).
+.TP
+.B 06
+the full exerciser, Harston's ZX Spectrum version (2018).
+.TP
+.B 07
+the full exerciser, Rak's ZX Spectrum
+.B "version 2"
+(2012-11-27).
+.RE
+.PP
+.B "Z80 Test Suite"
+by
+.BR "Mark Woodmass" :
+a ZX Spectrum test in two parts that exercise the flags of a wide range of
+instructions, walk through the full CB, DD and FD opcode ranges, and pin down
+the MEMPTR behaviour, all judged against the results obtained on an NEC D780C-1
+and several other clones.  The test reads some parts of the ZX Spectrum 16K/48K
+ROM, which is therefore required.
+.RS
+.TP
+.B 08
+the flags test.
+.TP
+.B 09
+the MEMPTR test.
+.RE
+.PP
+.B "Zilog Z80 CPU Test Suite"
+by
+.BR "Patrik Rak" :
+the most exhaustive of the three.  The programs run on a ZX Spectrum and each
+performs a full computation with every Z80 instruction, comparing the results
+against those of the real Z80 CPU and flagging any deviation.  Version 1.0
+(2012-12-08) provides:
+.RS
+.TP
+.B 10
+all flags and registers.
+.TP
+.B 11
+all registers, documented flags only.
+.TP
+.B 12
+all flags, registers ignored.
+.TP
+.B 13
+documented flags, registers ignored.
+.TP
+.B 14
+all flags, with
+.B CCF
+after each instruction.
+.TP
+.B 15
+all flags, with
+.B "BIT n,(HL)"
+after each instruction.
+.RE
+.PP
+Version 1.2a (2023-12-02) of the same suite incorporates changes and bug
+fixes, and adds detection of the manufacturer-specific behaviour of the
+undocumented YF/XF flags set by
+.B CCF
+and
+.BR SCF :
+.RS
+.TP
+.B 16
+all flags and registers.
+.TP
+.B 17
+all registers, documented flags only.
+.TP
+.B 18
+all flags, registers ignored.
+.TP
+.B 19
+documented flags, registers ignored.
+.TP
+.B 20
+all flags, with
+.B CCF
+after each instruction.
+.TP
+.B 21
+all flags, with
+.B "BIT n,(HL)"
+after each instruction.
+.RE
+.SH EXAMPLES
+Download into the current directory all the files required to run the tests:
+.PP
+.RS
+.nf
+test-Z80 -l | sed 's|^|https://zxe.io/depot/|' | wget -i -
+.fi
+.RE
+.PP
+Then run all the tests:
+.PP
+.RS
+.nf
+test-Z80 --all
+.fi
+.RE
+.PP
+Run only a few selected tests:
+.PP
+.RS
+.nf
+test-Z80 08 09 16
+.fi
+.RE
+.SH EXIT STATUS
+.B 0
+if all selected tests passed,
+.B 1
+if any test failed or an error occurred.
+.SH AUTHOR
+Manuel Sainz de Baranda y Goñi <manuel@zxe.io>.
+.SH SEE ALSO
+.BR step-test-Z80 (1),
+.BR z80-single-step-tests (1).
