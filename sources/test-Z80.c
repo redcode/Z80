@@ -762,6 +762,7 @@ int main(int argc, char **argv)
 				"  -1, --in-odd (0..255)   Set the byte read from odd I/O ports [default: 255].\n"
 				"  -a, --all               Run all tests.\n"
 				"  -h, --help              Print this help message and exit.\n"
+				"  -l, --list-files        List the files required to run all the tests and exit.\n"
 				"  -m, --model <model>     Specify the CPU model to emulate.\n"
 				"  -p, --path <path>       Add a path where to look for the required files.\n"
 #				ifdef TEST_Z80_WITH_EXECUTE
@@ -824,6 +825,33 @@ int main(int argc, char **argv)
 
 		else if (string_is_option(option, "a-all"))
 			all = Z_TRUE;
+
+		else if (string_is_option(option, "l-list-files"))
+			{
+			printf(	"firmware/ZX Spectrum.rom\n"
+				"software/POSIX/%s\n"
+				"software/ZX Spectrum/%s\n"
+				"software/ZX Spectrum/%s\n"
+				"software/ZX Spectrum/%s\n"
+				"software/ZX Spectrum/%s\n"
+				"software/ZX Spectrum/%s\n"
+				"software/ZX Spectrum/%s\n"
+				"software/ZX Spectrum/%s\n"
+				"software/ZX Spectrum/%s\n"
+				"software/ZX Spectrum/%s\n",
+				tests[0].archive_name,
+				tests[1].file_path,
+				tests[3].file_path,
+				tests[4].file_path,
+				tests[5].file_path,
+				tests[6].file_path,
+				tests[7].archive_name,
+				tests[8].file_path,
+				tests[10].archive_name,
+				tests[16].archive_name);
+
+			goto exit_without_error;
+			}
 
 		else if (string_is_option(option, "m-model"))
 			{
