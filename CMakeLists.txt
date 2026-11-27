@@ -34,8 +34,10 @@ execute_process(
 
 include(GNUInstallDirs)
 
+set(_default_depot_url "http://zxe.io/depot")
+
 set(${PROJECT_NAME}_DEPOT_LOCATION
-"http://zxe.io/depot" CACHE STRING
+"${_default_depot_url}" CACHE STRING
 "${PROJECT_NAME}: \
 Directory or URL of the depot containing the test files.")
 
@@ -333,7 +335,10 @@ if(${PROJECT_NAME}_WITH_STEP_TESTING_TOOL OR ${PROJECT_NAME}_WITH_TESTING_TOOL)
 
 		set(_manpage_in_path "${CMAKE_CURRENT_SOURCE_DIR}/documentation/${_name}.1.in")
 		set(_manpage_path "${CMAKE_CURRENT_BINARY_DIR}/${_name}.1")
+		set(MANPAGE_COMMAND ${_name})
+		string(TOUPPER ${MANPAGE_COMMAND} MANPAGE_TITLE)
 		file(TIMESTAMP "${_manpage_in_path}" MANPAGE_DATE "%Y-%m-%d" UTC)
+		set(MANPAGE_DEPOT_URL "${_default_depot_url}")
 		configure_file("${_manpage_in_path}" "${_manpage_path}" @ONLY)
 
 		install(FILES "${_manpage_path}"
@@ -498,6 +503,8 @@ if(${PROJECT_NAME}_WITH_TESTING_TOOL)
 
 	unset(_depot_dir)
 endif()
+
+unset(_default_depot_url)
 
 if(${PROJECT_NAME}_WITH_CODE_GENERATION_TOOLS)
 	add_executable(

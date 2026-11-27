@@ -1,14 +1,14 @@
-.TH STEP-TEST-Z80 1 "@MANPAGE_DATE@" "@PROJECT_NAME@ @PROJECT_VERSION@" "User Commands"
+.TH @MANPAGE_TITLE@ 1 "@MANPAGE_DATE@" "@PROJECT_NAME@ @PROJECT_VERSION@" "User Commands"
 .SH NAME
-step-test-Z80 \- verify single-step Z80 tests
+@MANPAGE_COMMAND@ \- run single-step tests on the @PROJECT_NAME@ emulator
 .SH SYNOPSIS
-.B step-test-Z80
+.B @MANPAGE_COMMAND@
 .RI [ options ]
 .IR JSON-file ...
 .SH DESCRIPTION
-.B step-test-Z80
-reads single-step Z80 test files in JSON format and runs each test on the
-.B Z80
+.B @MANPAGE_COMMAND@
+reads single-step test files in JSON format and runs each test on the
+.B @PROJECT_NAME@
 emulator, comparing the resulting CPU state, memory, bus activity and I/O
 traffic against the values recorded in the file.  It is the reference consumer
 of the test corpus produced by
@@ -78,5 +78,5 @@ if any test failed or an error occurred.
 .SH AUTHOR
 Manuel Sainz de Baranda y Goñi <manuel@zxe.io>.
 .SH SEE ALSO
-.BR test-Z80 (1),
+.BR test-@PROJECT_NAME@ (1),
 .BR z80-single-step-tests (1).

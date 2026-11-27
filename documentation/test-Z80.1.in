@@ -1,39 +1,38 @@
-.TH TEST-Z80 1 "@MANPAGE_DATE@" "@PROJECT_NAME@ @PROJECT_VERSION@" "User Commands"
+.TH @MANPAGE_TITLE@ 1 "@MANPAGE_DATE@" "@PROJECT_NAME@ @PROJECT_VERSION@" "User Commands"
 .SH NAME
-test-Z80 \- run Z80 instruction-set exercisers on the Z80 emulator
+@MANPAGE_COMMAND@ \- run instruction-set exercisers on the @PROJECT_NAME@ emulator
 .SH SYNOPSIS
-.B test-Z80
+.B @MANPAGE_COMMAND@
 .RI [ options ]
 .B \-\-all
 .RI [ test ...]
 .br
-.B test-Z80
+.B @MANPAGE_COMMAND@
 .RI [ options ]
 .IR test ...
 .SH DESCRIPTION
-.B test-Z80
-runs a selection of the well-known Z80 instruction-set exerciser programs on
-the
-.B Z80
+.B @MANPAGE_COMMAND@
+runs a selection of the well-known instruction-set exerciser programs on the
+.B @PROJECT_NAME@
 emulator and checks that each one produces the expected text output and runs
 for the expected number of clock cycles.  The programs are selected by number;
 see
 .BR TESTS .
 .PP
-Each program is loaded from a file, or from inside an archive.  By default the
+Each program is loaded from a file, or from inside an archive.  By default, the
 files are looked up in the current directory; when
 .B \-\-path
 is given, the specified directories are searched first, and the current
 directory is tried last.
 .PP
 The test files are not distributed as part of the
-.B Z80
+.B @PROJECT_NAME@
 package and must be downloaded from the Internet.  The
 .B \-\-list-files
 option prints the list of files required to run all the tests; prepending
-https://zxe.io/depot/ to each printed line yields its download URL.
+@MANPAGE_DEPOT_URL@/ to each printed line yields its download URL.
 .PP
-By default the emulated machine resembles a Sinclair ZX Spectrum 48K with no
+By default, the emulated machine resembles a Sinclair ZX Spectrum 48K with no
 devices connected: bytes read from even and odd I/O ports are 191 and 255,
 respectively, and can be changed with
 .B \-\-in-even
@@ -74,7 +73,7 @@ Use
 instead of
 .B z80_execute
 to run the emulator.  This option is available only when the
-.B Z80
+.B @PROJECT_NAME@
 library has been built with the
 .B z80_execute
 function.
@@ -225,7 +224,7 @@ Download into the current directory all the files required to run the tests:
 .PP
 .RS
 .nf
-test-Z80 -l | sed 's|^|https://zxe.io/depot/|' | wget -i -
+@MANPAGE_COMMAND@ -l | sed 's|^|@MANPAGE_DEPOT_URL@/|' | wget -i -
 .fi
 .RE
 .PP
@@ -233,7 +232,7 @@ Then run all the tests:
 .PP
 .RS
 .nf
-test-Z80 --all
+@MANPAGE_COMMAND@ --all
 .fi
 .RE
 .PP
@@ -241,7 +240,7 @@ Run only a few selected tests:
 .PP
 .RS
 .nf
-test-Z80 08 09 16
+@MANPAGE_COMMAND@ 08 09 16
 .fi
 .RE
 .SH EXIT STATUS
@@ -252,5 +251,5 @@ if any test failed or an error occurred.
 .SH AUTHOR
 Manuel Sainz de Baranda y Goñi <manuel@zxe.io>.
 .SH SEE ALSO
-.BR step-test-Z80 (1),
+.BR step-test-@PROJECT_NAME@ (1),
 .BR z80-single-step-tests (1).
