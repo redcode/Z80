@@ -17,17 +17,15 @@ Many thanks to the following individuals (in alphabetical order):
     For validating tests on real hardware [2.2].
 * Bobrowski, Jan
     For fixing "Z80 Full Instruction Set Exerciser for Spectrum" [7].
-* boo_boo
-    For deciphering the behavior of MEMPTR [8, 9, 10, 11].
 * Brady, Stuart
-    For his research on the `ccf/scf` instructions [12].
+    For his research on the `ccf/scf` instructions [8].
 * Brewer, Tony
-    1. For his research on the special RESET [4.3, 13].
+    1. For his research on the special RESET [4.3, 9].
     2. For helping to decipher the additional flag changes of the block
        instructions [4].
     3. For conducting low-level tests on real hardware [4].
     4. For helping me to test different undocumented behaviors of the Zilog Z80.
-    5. For discovering that the `DD/FD` prefixes affect the behavior of the
+    5. For discovering that the DDh/FDh prefixes affect the behavior of the
        `ccf/scf` instructions [4.4].
 * Bystrov, Dmitry (Alone Coder)
     For validating tests on real hardware [2.2].
@@ -35,9 +33,9 @@ Many thanks to the following individuals (in alphabetical order):
     For testing the `ccf/scf` instructions on real hardware [1].
 * Chandler, Richard
     1. For his corrections to the documentation.
-    2. For validating tests on real hardware [14].
+    2. For validating tests on real hardware [10].
 * Chunin, Roman (CHRV)
-    For testing the behavior of MEMPTR on real hardware [8, 9, 10, 11].
+    For testing the behavior of MEMPTR on real hardware [11, 12, 13, 14].
 * Conway, Simon (BadBeard)
     For validating "Z80 Test Suite" on several Z80 clones [15].
 * Cooke, Simon
@@ -59,7 +57,7 @@ Many thanks to the following individuals (in alphabetical order):
     1. For his research work [20].
     2. For writing the first-ever ZX Spectrum emulator [21, 22].
 * Greenway, Ian
-    For testing the `ccf/scf` instructions on real hardware [12, 23].
+    For testing the `ccf/scf` instructions on real hardware [8, 23].
 * Harston, Jonathan Graham
     1. For his research work.
     2. For his technical documents about the Zilog Z80 [24, 25, 26].
@@ -74,24 +72,29 @@ Many thanks to the following individuals (in alphabetical order):
     7. For his invaluable help.
 * Iborra Debón, Víctor (Eremus)
     For validating tests on real hardware.
-* icebear
-    For testing the behavior of MEMPTR on real hardware [8, 9, 10, 11].
 * ICEknight
     For validating tests on real hardware.
 * Ilyichev, Ivan (ivang78)
     For testing the behavior of MEMPTR on real hardware [29].
+* Kaiser, Andreas (icebear)
+    For testing the behavior of MEMPTR on real hardware [11, 12, 13, 14].
 * Kladov, Vladimir
-    For deciphering the behavior of MEMPTR [8, 9, 10, 11].
+    For deciphering the behavior of MEMPTR [11, 12, 13, 14].
+* Korth, Martin (nocash)
+    For the preliminary description of the MEMPTR register and his corrections
+    [30].
 * Kovrigin, Alexey (creator)
     For testing the `ccf/scf` instructions on real hardware [1, 3].
 * Krook, Magnus
     For validating tests on real hardware [2.3].
+* Lomakin, Stanislav (boo_boo)
+    For deciphering the behavior of MEMPTR [11, 12, 13, 14].
 * London, Matthew (mattinx)
     For validating tests on real hardware.
 * Martínez Cantero, Ricardo (Kyp)
     For validating tests on real hardware.
 * Molodtsov, Aleksandr
-    For testing the behavior of MEMPTR on real hardware [8, 9, 10, 11].
+    For testing the behavior of MEMPTR on real hardware [11, 12, 13, 14].
 * Nair, Arjun
     For validating tests on real hardware [2].
 * Nicolás-González, César
@@ -103,15 +106,17 @@ Many thanks to the following individuals (in alphabetical order):
 * Owen, Simon
     For the idea of the hooking method used in this emulator.
 * Ownby, Matthew P.
-    For his research on the state of the registers after POWER-ON [30].
+    For his research on the state of the registers after POWER-ON [31].
+* raddad772
+    For writing the original generator of the Z80 single-step tests [32].
 * Rak, Patrik
-    1. For improving "Z80 Instruction Set Exerciser for Spectrum" [31].
-    2. For deciphering the behavior of the `ccf/scf` instructions [15, 31].
-    3. For writing "Zilog Z80 CPU Test Suite" [31, 32].
+    1. For improving "Z80 Instruction Set Exerciser for Spectrum" [33].
+    2. For deciphering the behavior of the `ccf/scf` instructions [15, 33].
+    3. For writing "Zilog Z80 CPU Test Suite" [33, 34].
     4. For his research on the unstable behavior of the `ccf/scf` instructions.
 * Rodríguez Jódar, Miguel Ángel (mcleod_ideafix)
-    1. For his research on the state of the registers after POWER-ON/RESET [33].
-    2. For writing "Z80 Initial Condition Retriever" [33.1].
+    1. For his research on the state of the registers after POWER-ON/RESET [35].
+    2. For writing "Z80 Initial Condition Retriever" [35.1].
 * Rodríguez Palomino, Mario (r-lyeh)
     For teaching me how emulators work.
 * Sainz de Baranda y Romero, Manuel
@@ -119,38 +124,38 @@ Many thanks to the following individuals (in alphabetical order):
 * Sanarin, Dmitry (haywire)
     For testing the `ccf/scf` instructions on real hardware [3].
 * Sánchez Ordiñana, José Ismael (Vaporatorius)
-    For validating tests on real hardware [32.1, 34].
+    For validating tests on real hardware [34.1, 36].
 * Sapach, Michael (cafedead)
     For writing "CPD-Test" [29].
 * Sevillano Mancilla, Marta (TheMartian)
-    For validating tests on real hardware [14.1].
+    For validating tests on real hardware [10.1].
 * Stevenson, Dave
-    1. For testing the special RESET on real hardware [13].
+    1. For testing the special RESET on real hardware [9].
     2. For conducting low-level tests on real hardware [4.5].
 * Titov, Andrey (Titus)
     For his research on the `ccf/scf` instructions [1, 3].
 * Vasin, Yuriy (goodboy)
-    1. For testing the behavior of MEMPTR on real hardware [8, 9, 10, 11, 29].
+    1. For testing the behavior of MEMPTR on real hardware [11, 12, 13, 14, 29].
     2. For testing the `ccf/scf` instructions on real hardware [1, 29].
 * Vučenović, Zoran
     For writing the Pascal binding.
 * Weissflog, Andre (Floh)
     1. For discovering that the `reti/retn` instructions defer the acceptance of
-       the maskable interrupt [35].
-    2. For writing the "Visual Z80 Remix" simulator [36].
+       the maskable interrupt [37].
+    2. For writing the "Visual Z80 Remix" simulator [38].
 * Wilkinson, Oli (evolutional)
     For validating tests on real hardware [2].
 * Wlodek
-    For testing the behavior of MEMPTR on real hardware [8, 9, 10, 11].
+    For testing the behavior of MEMPTR on real hardware [11, 12, 13, 14].
 * Woodmass, Mark (Woody)
     1. For his invaluable contributions to the emuscene.
     2. For writing "Z80 Test Suite" [15].
     3. For writing "ED777F", "FDDD", "EI48K", "EIHALT", "HALT2INT", "IFF2 Bug",
        "Super HALT Invaders Test" and many other tests.
-    4. For his research on the `ccf/scf` instructions [37].
+    4. For his research on the `ccf/scf` instructions [39].
 * Young, Sean
     1. For his research work.
-    2. For his technical documents about the Zilog Z80 [20, 30, 38].
+    2. For his technical documents about the Zilog Z80 [20, 31, 40].
 * Zarubin, Stanislav (JeRrS)
     For testing the `ccf/scf` instructions on real hardware [3, 29].
 * ZXGuesser
@@ -178,20 +183,20 @@ References
     * https://github.com/hoglet67/Z80Decoder/wiki/Undocumented-Flags
  6. https://github.com/hoglet67/Z80Decoder/wiki/Unstable-CCF-SCF-Behaviour
  7. http://wizard.ae.krakow.pl/~jb/qaop/tests.html
- 8. https://zxpress.ru/zxnet/zxnet.pc/5909
- 9. https://zx-pk.ru/threads/2506-komanda-bit-n-(hl).html
-10. https://zx-pk.ru/threads/2586-prosba-realshchikam-ot-emulyatorshchikov.html
-11. boo_boo; Kladov, Vladimir (2006-03-29). "MEMPTR, Esoteric Register of the
-    Zilog Z80 CPU".
+ 8. https://sourceforge.net/p/fuse-emulator/mailman/message/6929573
+ 9. Brewer, Tony (2014-12). "Z80 Special Reset".
+    * http://primrosebank.net/computers/z80/z80_special_reset.htm
+10. https://spectrumcomputing.co.uk/forums/viewtopic.php?t=10555
+    1. https://spectrumcomputing.co.uk/forums/viewtopic.php?p=132144#p132144
+11. https://zxpress.ru/zxnet/zxnet.pc/5909
+12. https://zx-pk.ru/threads/2506-komanda-bit-n-(hl).html
+13. https://zx-pk.ru/threads/2586-prosba-realshchikam-ot-emulyatorshchikov.html
+14. Kladov, Vladimir; Lomakin, Stanislav (2006-03-29). "MEMPTR, Esoteric
+    Register of the Zilog Z80 CPU".
     * https://zx-pk.ru/showpost.php?p=43688
     * https://zx-pk.ru/attachment.php?attachmentid=2984
     * https://zx-pk.ru/showpost.php?p=43800
     * https://zx-pk.ru/attachment.php?attachmentid=2989
-12. https://sourceforge.net/p/fuse-emulator/mailman/message/6929573
-13. Brewer, Tony (2014-12). "Z80 Special Reset".
-    * http://primrosebank.net/computers/z80/z80_special_reset.htm
-14. https://spectrumcomputing.co.uk/forums/viewtopic.php?t=10555
-    1. https://spectrumcomputing.co.uk/forums/viewtopic.php?p=132144#p132144
 15. https://worldofspectrum.org/forums/discussion/20345
 16. https://groups.google.com/g/comp.os.cpm/c/HfSTFpaIkuU/m/KotvMWu3bZoJ
 17. Cringle, Frank D. (1998-01-28). "Yaze - Yet Another Z80 Emulator" v1.10.
@@ -217,24 +222,27 @@ References
 28. https://github.com/MrKWatkins/ZXSpectrumNextTests
 29. https://zx-pk.ru/threads/36139-cpd-test-dlya-proverki-izmeneniya-registra-me
     mptr-instruktsiyami-proverte-na-reale-plz.html
-30. Young, Sean (2005-09-18). "Undocumented Z80 Documented, The" v0.91.
+30. Korth, Martin (2001). "Nocash ZX81 Docs".
+    * http://www.work.de/nocash/zxdocs.htm
+31. Young, Sean (2005-09-18). "Undocumented Z80 Documented, The" v0.91.
     * http://www.myquest.nl/z80undocumented
     * http://www.myquest.nl/z80undocumented/z80-documented-v0.91.pdf
-31. https://worldofspectrum.org/forums/discussion/41704
+32. https://github.com/SingleStepTests/z80
+33. https://worldofspectrum.org/forums/discussion/41704
     * http://zxds.raxoft.cz/taps/misc/zexall2.zip
-32. https://worldofspectrum.org/forums/discussion/41834
+34. https://worldofspectrum.org/forums/discussion/41834
     * http://zxds.raxoft.cz/taps/misc/z80test-1.0.zip
     * https://github.com/raxoft/z80test
     1. https://worldofspectrum.org/forums/discussion/comment/668760/#Comment_668
        760
-33. https://worldofspectrum.org/forums/discussion/34574
+35. https://worldofspectrum.org/forums/discussion/34574
     1. https://worldofspectrum.org/forums/discussion/comment/539714/#Comment_539
        714
         * http://zxprojects.com/images/stories/z80_startup/reg_start_value.zip
-34. https://jisanchez.com/test-a-dos-placas-de-zx-spectrum
-35. Weissflog, Andre (2021-12-17). "New Cycle-Stepped Z80 Emulator, A".
+36. https://jisanchez.com/test-a-dos-placas-de-zx-spectrum
+37. Weissflog, Andre (2021-12-17). "New Cycle-Stepped Z80 Emulator, A".
     * https://floooh.github.io/2021/12/17/cycle-stepped-z80.html
-36. https://github.com/floooh/v6502r
-37. https://groups.google.com/g/comp.sys.sinclair/c/WPsPr6j6w5k/m/O_u1zNQf3VYJ
-38. Young, Sean (1997-09-21). "Zilog Z80 CPU Specifications".
+38. https://github.com/floooh/v6502r
+39. https://groups.google.com/g/comp.sys.sinclair/c/WPsPr6j6w5k/m/O_u1zNQf3VYJ
+40. Young, Sean (1997-09-21). "Zilog Z80 CPU Specifications".
     * http://www.msxnet.org/tech/Z80/z80.zip
