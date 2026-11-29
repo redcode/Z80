@@ -101,13 +101,12 @@ The test programs belong to three classic Z80 test suites:
 by
 .BR "Frank D. Cringle" :
 the oldest of the three, a CP/M program distributed with his Yaze emulator.
-It comes in two versions: ZEXDOC checks the documented flags, and ZEXALL
-checks them all.  Each runs every instruction over many machine states and
-checks the resulting registers, memory and flags against results obtained on
-real hardware.
-Jonathan
-Graham Harston gathered the versions and ported them to the ZX Spectrum, Jan
-Bobrowski later fixed and trimmed them, and Patrik Rak reworked the full
+It comes in two versions: ZEXDOC (documented exerciser) checks the documented
+flags, and ZEXALL (full exerciser) checks them all.  Each runs every instruction
+over many machine states and checks the resulting registers, memory and flags
+against results obtained on real hardware.
+Jonathan Graham Harston ported both exercisers to the ZX Spectrum, Jan Bobrowski
+later fixed and trimmed Harston's port, and Patrik Rak reworked the full
 exerciser into a
 .BR "version 2" .
 .RS
