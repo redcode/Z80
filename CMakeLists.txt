@@ -113,6 +113,12 @@ option(${PROJECT_NAME}_WITH_EXECUTE
 Build the implementation of the `z80_execute` function."
 NO)
 
+option(${PROJECT_NAME}_WITH_FAST_R
+"${PROJECT_NAME}: \
+Disable the backup and restoration of the most significant bit of the R \
+register in the `z80_execute` and `z80_run` functions."
+NO)
+
 option(${PROJECT_NAME}_WITH_FULL_IM0
 "${PROJECT_NAME}: \
 Build the full implementation of the interrupt mode 0 rather than the \
@@ -246,6 +252,7 @@ endif()
 target_compile_definitions(
 	${PROJECT_NAME} PRIVATE
 	$<$<BOOL:${${PROJECT_NAME}_WITH_EXECUTE}>:Z80_WITH_EXECUTE>
+	$<$<BOOL:${${PROJECT_NAME}_WITH_FAST_R}>:Z80_WITH_FAST_R>
 	$<$<BOOL:${${PROJECT_NAME}_WITH_FULL_IM0}>:Z80_WITH_FULL_IM0>
 	$<$<BOOL:${${PROJECT_NAME}_WITH_IM0_RETX_NOTIFICATIONS}>:Z80_WITH_IM0_RETX_NOTIFICATIONS>
 	$<$<BOOL:${${PROJECT_NAME}_WITH_PARITY_COMPUTATION}>:Z80_WITH_PARITY_COMPUTATION>
@@ -357,7 +364,8 @@ if(${PROJECT_NAME}_WITH_STEP_TESTING_TOOL)
 
 	target_compile_definitions(
 		step-test-${PROJECT_NAME} PRIVATE
-		$<$<BOOL:${${PROJECT_NAME}_WITH_EXECUTE}>:STEP_TEST_Z80_WITH_EXECUTE>)
+		$<$<BOOL:${${PROJECT_NAME}_WITH_EXECUTE}>:STEP_TEST_Z80_WITH_EXECUTE>
+		$<$<BOOL:${${PROJECT_NAME}_WITH_FAST_R}>:STEP_TEST_Z80_WITH_FAST_R>)
 
 	_install_tool(step-test-${PROJECT_NAME} ${PROJECT_NAME}_Testing)
 endif()

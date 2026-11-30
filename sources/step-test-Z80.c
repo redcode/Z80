@@ -885,6 +885,10 @@ int main(int argc, char **argv)
 						cpu.data.uint8_array[1] = 0x57;
 						}
 
+#					ifdef STEP_TEST_Z80_WITH_FAST_R
+						cpu.r7 = cpu.r;
+#					endif
+
 #					ifdef STEP_TEST_Z80_WITH_QFF
 						cpu.q = !!cpu.q;
 #					endif
@@ -907,6 +911,10 @@ int main(int argc, char **argv)
 					if (cpu_break) goto cannot_allocate_memory;
 					test_failed = array_failed = Z_FALSE;
 					field_separator = "";
+
+#					ifdef STEP_TEST_Z80_WITH_FAST_R
+						cpu.r = z80_r(&cpu);
+#					endif
 
 #					ifdef STEP_TEST_Z80_WITH_QFF
 						if (cpu.q) cpu.q = Z80_F(cpu);

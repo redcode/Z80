@@ -426,6 +426,11 @@ If in doubt, read the [CMake documentation](https://cmake.org/documentation/) fo
 	Build the implementation of the [`z80_execute`](https://zxe.io/software/Z80/documentation/latest/api-reference.html#c.z80_execute) function.  
 	The default is `NO`.
 
+* <span id="cmake_option_z80_with_fast_r">**`-DZ80_WITH_FAST_R=(YES|NO)`**</span>  
+	Disable the backup and restoration of the most significant bit of the R register in the [`z80_execute`](https://zxe.io/software/Z80/documentation/latest/api-reference.html#c.z80_execute) and [`z80_run`](https://zxe.io/software/Z80/documentation/latest/api-reference.html#c.z80_run) functions.  
+	This makes the emulator faster, but in turn requires the [`z80_r`](https://zxe.io/software/Z80/documentation/latest/api-reference.html#c.z80_r) and [`z80_set_r`](https://zxe.io/software/Z80/documentation/latest/api-reference.html#c.z80_set_r) accessors to get and set R between calls to those functions.  
+	The default is `NO`.
+
 * <span id="cmake_option_z80_with_full_im0">**`-DZ80_WITH_FULL_IM0=(YES|NO)`**</span>  
 	Build the full implementation of the interrupt mode 0 rather than the reduced one.  
 	The default is `NO`.
@@ -628,6 +633,7 @@ The source code of the emulator can be configured at compile time by predefining
 The optional features of the emulator mentioned in the "[Configure](#configure)" section of "[Installation from source code](#installation-from-source-code)" are disabled by default. If you compile `Z80.c` within your project, enable those features you need by predefining their respective activation macros. They have the same name as their [CMake equivalents](#cmake_package_source_code_options):
 
 * **<code>#define [Z80_WITH_EXECUTE](#cmake_option_z80_with_execute)</code>**
+* **<code>#define [Z80_WITH_FAST_R](#cmake_option_z80_with_fast_r)</code>**
 * **<code>#define [Z80_WITH_FULL_IM0](#cmake_option_z80_with_full_im0)</code>**
 * **<code>#define [Z80_WITH_IM0_RETX_NOTIFICATIONS](#cmake_option_z80_with_im0_retx_notifications)</code>**
 * **<code>#define [Z80_WITH_PARITY_COMPUTATION](#cmake_option_z80_with_parity_computation)</code>**

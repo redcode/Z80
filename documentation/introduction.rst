@@ -24,6 +24,19 @@ BUSREQ and WAIT
 Optional features
 =================
 
+There are several optional features in the Z80 library that can be enabled or disabled at compile time to adjust the emulator to the needs of your project. The following subsections describe each of these features and provide recommendations for package maintainers regarding whether or not to enable them when generating distribution packages of the shared library.
+
+Fast R
+------
+
+The Z80 CPU increments the R register after each M1 cycle without altering its most significant bit, commonly known as R7, which is only modified by the ``ld r, a`` instruction. The library keeps the refresh counter in the seven least significant bits of :c:data:`Z80::r<Z80.r>` and the value of R7 in :c:data:`Z80::r7<Z80.r7>`; the :c:func:`z80_r` function combines both to return the complete value of R.
+
+By default, :c:func:`z80_execute` and :c:func:`z80_run` copy R into :c:data:`Z80::r7<Z80.r7>` on entry and recompose the full value of R on exit, so that :c:data:`Z80::r<Z80.r>` is correct between calls. This copy and restoration is performed on every call, and is only noticeable for programs that call these functions frequently with a small number of cycles — for example, ``z80_run(cpu, 1)``.
+
+Enabling this feature skips the copy and restoration of R7. On return, :c:data:`Z80::r<Z80.r>` contains only the 7-bit refresh counter, and R7 must be read from :c:data:`Z80::r7<Z80.r7>` through :c:func:`z80_r`. R7 is still emulated; only the completeness of :c:data:`Z80::r<Z80.r>` between calls is lost.
+
+Package maintainers should **not enable** the Fast R feature, as :c:data:`Z80::r<Z80.r>` is part of the public interface and consumers may read it directly between calls. Applications that perform cycle-accurate emulation may enable it when compiling from source.
+
 :c:func:`z80_execute`
 ---------------------
 

@@ -171,6 +171,12 @@ The second group of package-specific options configures the source code of the l
    Build the implementation of the :c:func:`z80_execute` function. |br| |nl|
    The default is ``NO``.
 
+.. option:: -DZ80_WITH_FAST_R=(YES|NO)
+
+   Disable the backup and restoration of the most significant bit of the R register in the :c:func:`z80_execute` and :c:func:`z80_run` functions. |br| |nl|
+   This makes the emulator faster, but in turn requires the :c:func:`z80_r` and :c:func:`z80_set_r` accessors to get and set R between calls to those functions. |br| |nl|
+   The default is ``NO``.
+
 .. option:: -DZ80_WITH_FULL_IM0=(YES|NO)
 
    Build the full implementation of the interrupt mode 0 rather than the reduced one. |br| |nl|

@@ -199,6 +199,13 @@ library by predefining macros that enable optional features:
         Build the implementation of the `z80_execute` function.
         The default is `NO`.
 
+    -DZ80_WITH_FAST_R=(YES|NO)
+        Disable the backup and restoration of the most significant bit of the R
+        register in the `z80_execute` and `z80_run` functions.
+        This makes the emulator faster, but in turn requires the `z80_r` and
+        `z80_set_r` accessors to get and set R between calls to those functions.
+        The default is `NO`.
+
     -DZ80_WITH_FULL_IM0=(YES|NO)
         Build the full implementation of the interrupt mode 0 rather than the
         reduced one.
@@ -339,6 +346,7 @@ features you need by predefining their respective activation macros. They have
 the same name as their CMake equivalents:
 
     #define Z80_WITH_EXECUTE
+    #define Z80_WITH_FAST_R
     #define Z80_WITH_FULL_IM0
     #define Z80_WITH_IM0_RETX_NOTIFICATIONS
     #define Z80_WITH_PARITY_COMPUTATION
@@ -374,4 +382,4 @@ with this library. If not, see <http://www.gnu.org/licenses/>.
 
 
 ________________________________________________________________________________
-Last update: 2026-01-01                                               README EOF
+Last update: 2026-11-30                                               README EOF

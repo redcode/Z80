@@ -914,7 +914,7 @@ static Z_ALWAYS_INLINE zuint8 m(Z80 *self, zuint8 offset, zuint8 value)
 #define M1(value)	     m	(self, 1, value)
 #define M3(value)	     m	(self, 3, value)
 #define PUSH(value)	     WRITE_16B(SP -= 2, value)
-#define R_ALL		     ((R & 127) | (R7 & 128))
+#define FULL_R		     ((R & 127) | (R7 & 128))
 #define RET		     MEMPTR = PC = READ_16(SP); SP += 2
 #define FETCH_XY_EA(address) MEMPTR = (zuint16)(XY + (zsint8)FETCH(address))
 #define IS_XY_PREFIX(opcode) ((opcode) & 0xDF) == 0xDD
@@ -1343,7 +1343,7 @@ INSN(ld_a_vWORD	    ) {Q_0 MEMPTR = FETCH_16((PC += 3) - 2); A = READ(MEMPTR++);
 INSN(ld_vbc_a	    ) {Q_0 PC++; MEMPTRL = C + 1; WRITE(BC, MEMPTRH = A);	 return	 7;}
 INSN(ld_vde_a	    ) {Q_0 PC++; MEMPTRL = E + 1; WRITE(DE, MEMPTRH = A);	 return	 7;}
 INSN(ld_a_i	    ) {LD_A_IR(I);							   }
-INSN(ld_a_r	    ) {LD_A_IR(R_ALL);							   }
+INSN(ld_a_r	    ) {LD_A_IR(FULL_R);							   }
 INSN(ld_i_a	    ) {NOTIFY(ld_i_a); Q_0 I = A;      PC += 2;			 return	 9;}
 INSN(ld_r_a	    ) {NOTIFY(ld_r_a); Q_0 R = R7 = A; PC += 2;			 return	 9;}
 
@@ -2340,6 +2340,10 @@ Z80_API void z80_power(Z80 *self, zbool state)
 	MEMPTR = PC = R = I = IFF1 = IFF2 = IM = Q =
 	DATA[0] = HALT_LINE = INT_LINE = RESUME = REQUEST = 0;
 
+#	ifdef Z80_WITH_FAST_R
+		R7 = 0;
+#	endif
+
 	SP = IX = IY = AF = BC = DE = HL = AF_ = BC_ = DE_ = HL_ =
 		state ? Z_UINT16(0xFFFF) : 0;
 	}
@@ -2368,6 +2372,10 @@ Z80_API void z80_instant_reset(Z80 *self)
 
 	PC = R = I = IFF1 = IFF2 = IM =
 	DATA[0] = HALT_LINE = RESUME = REQUEST = 0;
+
+#	ifdef Z80_WITH_FAST_R
+		R7 = 0;
+#	endif
 	}
 
 
@@ -2393,7 +2401,10 @@ Z80_API void z80_nmi(Z80 *self)
 		{
 		ZInt16 *xy;
 
-		R7		  = R;
+#		ifndef Z80_WITH_FAST_R
+			R7 = R;
+#		endif
+
 		self->cycles	  = 0;
 		self->cycle_limit = cycles;
 
@@ -2418,7 +2429,10 @@ Z80_API void z80_nmi(Z80 *self)
 			self->cycles += insn_table[DATA[0] = FETCH_OPCODE(PC)](self);
 			}
 
-		R = R_ALL;
+#		ifndef Z80_WITH_FAST_R
+			R = FULL_R;
+#		endif
+
 		return self->cycles;
 		}
 #endif
@@ -2436,7 +2450,9 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 	| is used to preserve R7, which is restored before returning from this |
 	| function. The emulation of `ld {a,r|r,a}` takes this into account.   |
 	'=====================================================================*/
-	R7 = R;
+#	ifndef Z80_WITH_FAST_R
+		R7 = R;
+#	endif
 
 	self->cycles	  = 0;
 	self->cycle_limit = cycles;
@@ -2962,7 +2978,10 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 		self->cycles += insn_table[DATA[0] = FETCH_OPCODE(PC)](self);
 		}
 
-	R = R_ALL; /* Restore R7 bit. */
+#	ifndef Z80_WITH_FAST_R
+		R = FULL_R; /* Restore R7 bit. */
+#	endif
+
 	return self->cycles;
 	}
 

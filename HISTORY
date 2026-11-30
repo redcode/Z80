@@ -81,39 +81,44 @@ Changes:
     values.
 41. Added an optional implementation of the `daa` instruction that uses a table
     of precomputed values.
-42. Increased granularity. The emulator can now stop directly after fetching a
+42. Added an option to disable the backup and restoration of the most
+    significant bit of the R register in the `z80_execute` and `z80_run`
+    functions, making them faster. If enabled at compile-time, the value of R
+    must be accessed between calls to those functions through `z80_r` and
+    `z80_set_r`.
+43. Increased granularity. The emulator can now stop directly after fetching a
     prefix DDh or FDh if it runs out of clock cycles. This also works during the
     INT response in mode 0.
-43. Reimplemented the HALT state. The emulation should now be fully accurate.
+44. Reimplemented the HALT state. The emulation should now be fully accurate.
     HALTskip optimization is also supported.
-44. Fixed a bug in the `sll` instruction.
-45. Fixed a bug in the `INX` and `OUTX` macros affecting the S and N flags.
-46. Fixed a bug in the `OUTX` macro affecting the MSByte of the port number.
-47. Fixed the clock cycles of the `dec XY` and `in (c)` instructions.
-48. Fixed the `read_16` function so that the order of the memory read operations
+45. Fixed a bug in the `sll` instruction.
+46. Fixed a bug in the `INX` and `OUTX` macros affecting the S and N flags.
+47. Fixed a bug in the `OUTX` macro affecting the MSByte of the port number.
+48. Fixed the clock cycles of the `dec XY` and `in (c)` instructions.
+49. Fixed the `read_16` function so that the order of the memory read operations
     is not determined by the order in which the compiler evaluates expressions.
-49. Fixed the order in which the memory write operations are performed when the
+50. Fixed the order in which the memory write operations are performed when the
     SP register is involved. This affects the NMI response, the INT response in
     modes 1 and 2, and the following instructions: `ex (sp),{hl|XY}`, `push TT`,
     `push XY`, `call WORD`, `call Z,WORD` and `rst N`.
-50. Fixed the handling of illegal instructions to avoid stack overflows in long
+51. Fixed the handling of illegal instructions to avoid stack overflows in long
     sequences of DDh/FDh prefixes.
-51. Fixed several implicit conversions to avoid warnings about loss of sign and
+52. Fixed several implicit conversions to avoid warnings about loss of sign and
     precision.
-52. Fixed some bitwise operations to avoid undefined behavior and arithmetic
+53. Fixed some bitwise operations to avoid undefined behavior and arithmetic
     right shifts on signed integers.
-53. Fixed violations of the C standard in several identifiers.
-54. Renamed the 8-bit register lists: X/Y to J/K; J/K and P/Q to O/P.
-55. Replaced all P/V overflow computation functions with a single, faster macro.
-56. Replaced all register resolution functions with macros.
-57. Replaced all `ld {J,K|O,P}` instructions that have the same destination and
+54. Fixed violations of the C standard in several identifiers.
+55. Renamed the 8-bit register lists: X/Y to J/K; J/K and P/Q to O/P.
+56. Replaced all P/V overflow computation functions with a single, faster macro.
+57. Replaced all register resolution functions with macros.
+58. Replaced all `ld {J,K|O,P}` instructions that have the same destination and
     source register with NOPs. In addition, the "illegal" forms of the following
     instructions are now executed without using the illegal instruction handler:
     `ld O,P`, `ld O,BYTE`, `U [a,]P` and `V O`.
-58. Optimizations in flag computation and condition evaluation.
-59. New source code comments and improvements to existing ones.
-60. Improved code aesthetics.
-61. Other improvements, optimizations and minor changes.
+59. Optimizations in flag computation and condition evaluation.
+60. New source code comments and improvements to existing ones.
+61. Improved code aesthetics.
+62. Other improvements, optimizations and minor changes.
 
 
 Z80 v0.1 (2018-11-10)

@@ -78,6 +78,12 @@ The :ref:`optional features <introduction:Optional features>` of the emulator me
 
    Enables the implementation of the :c:func:`z80_execute` function.
 
+.. c:macro:: Z80_WITH_FAST_R
+
+   Disables the backup and restoration of the most significant bit of the R register in the :c:func:`z80_execute` and :c:func:`z80_run` functions.
+
+   This makes the emulator faster, but in turn requires the :c:func:`z80_r` and :c:func:`z80_set_r` accessors to get and set R between calls to those functions.
+
 .. c:macro:: Z80_WITH_FULL_IM0
 
    Enables the full implementation of the interrupt mode 0.
