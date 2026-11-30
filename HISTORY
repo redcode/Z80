@@ -29,7 +29,8 @@ Changes:
 16. Added the `z80_in_cycle` and `z80_out_cycle` functions for obtaining the
     clock cycle at which the I/O M-cycle begins, relative to the start of the
     instruction.
-17. Added the `z80_r` function for getting the current value of the R register.
+17. Added the `z80_r` and `z80_set_r` functions for getting and setting,
+    respectively, the value of the R register.
 18. Added the `z80_refresh_address` function for getting the refresh address of
     the current M1 cycle.
 19. Added the `z80_wait` function for inserting wait states.

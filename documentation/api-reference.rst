@@ -57,8 +57,13 @@ Obtaining information
 
 .. doxygenfunction:: z80_in_cycle
 .. doxygenfunction:: z80_out_cycle
-.. doxygenfunction:: z80_r
 .. doxygenfunction:: z80_refresh_address
+
+Register accessors
+------------------
+
+.. doxygenfunction:: z80_r
+.. doxygenfunction:: z80_set_r
 
 Macros
 ======

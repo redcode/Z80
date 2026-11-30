@@ -856,6 +856,19 @@ static Z_ALWAYS_INLINE void z80_break(Z80 *self)
 	{self->cycle_limit = 0;}
 
 
+/** @brief Sends a WAIT signal to a <tt>@ref Z80</tt>.
+  *
+  * This function should only be used inside callback functions. It adds the
+  * given number of clock @p cycles to <tt>@ref Z80::cycles</tt>, thus
+  * lengthening the ongoing emulation step.
+  *
+  * @param self Pointer to the object on which the function is called.
+  * @param cycles Duration of the WAIT signal, in clock cycles. */
+
+static Z_ALWAYS_INLINE void z80_wait(Z80 *self, zusize cycles)
+	{self->cycles += cycles;}
+
+
 /** @brief Gets the full value of the R register of a <tt>@ref Z80</tt>.
   *
   * @param self Pointer to the object on which the function is called.
@@ -863,6 +876,15 @@ static Z_ALWAYS_INLINE void z80_break(Z80 *self)
 
 static Z_ALWAYS_INLINE zuint8 z80_r(Z80 const *self)
 	{return (self->r & 127) | (self->r7 & 128);}
+
+
+/** @brief Sets the value of the R register of a <tt>@ref Z80</tt>.
+  *
+  * @param self Pointer to the object on which the function is called.
+  * @param value The value to be set. */
+
+static Z_ALWAYS_INLINE void z80_set_r(Z80 *self, zuint8 value)
+	{self->r7 = self->r = value;}
 
 
 /** @brief Obtains the refresh address of the M1 cycle being executed by a
@@ -914,19 +936,6 @@ static Z_ALWAYS_INLINE zuint8 z80_out_cycle(Z80 const *self)
 		+ /* outi / outd / otir / otdr : 4+5+3 */
 		((self->data.uint8_array[1] >> 7) << 2));
 	}
-
-
-/** @brief Sends a WAIT signal to a <tt>@ref Z80</tt>.
-  *
-  * This function should only be used inside callback functions. It adds the
-  * given number of clock @p cycles to <tt>@ref Z80::cycles</tt>, thus
-  * lengthening the ongoing emulation step.
-  *
-  * @param self Pointer to the object on which the function is called.
-  * @param cycles Duration of the WAIT signal, in clock cycles. */
-
-static Z_ALWAYS_INLINE void z80_wait(Z80 *self, zusize cycles)
-	{self->cycles += cycles;}
 
 
 Z_EXTERN_C_END

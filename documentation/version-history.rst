@@ -27,7 +27,7 @@ This is an important update that addresses a number of issues and also includes 
 14. Added the ability to end the emulation loop immediately, and the :c:func:`z80_break` function.
 15. Added the :c:func:`z80_execute` function for running a simplified emulation without RESET and interrupts.
 16. Added the :c:func:`z80_in_cycle` and :c:func:`z80_out_cycle` functions for obtaining the clock cycle at which the I/O M-cycle begins, relative to the start of the instruction.
-17. Added the :c:func:`z80_r` function for getting the current value of the R register.
+17. Added the :c:func:`z80_r` and :c:func:`z80_set_r` functions for getting and setting, respectively, the value of the R register.
 18. Added the :c:func:`z80_refresh_address` function for getting the refresh address of the current M1 cycle.
 19. Added the :c:func:`z80_wait` function for inserting wait states.
 20. Renamed the ``z80_reset`` function to :c:func:`z80_instant_reset`.
