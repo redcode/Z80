@@ -412,12 +412,12 @@ If in doubt, read the [CMake documentation](https://cmake.org/documentation/) fo
 	The default is `NO`.
 
 * <span id="cmake_option_z80_with_step_testing_tool">**`-DZ80_WITH_STEP_TESTING_TOOL=(YES|NO)`**</span>  
-	Build `step-test-Z80`, a tool for [unit tests in JSON format](https://github.com/SingleStepTests/z80).  
+	Build [`step-test-Z80`](https://zxe.io/manpages/step-test-Z80.1.html), a tool for [unit tests in JSON format](https://github.com/SingleStepTests/z80).  
 	It requires cJSON and Z80InsnClock.  
 	The default is `NO`.
 
 * <span id="cmake_option_z80_with_testing_tool">**`-DZ80_WITH_TESTING_TOOL=(YES|NO)`**</span>  
-	Build `test-Z80`, a tool that runs various Z80-specific tests for [CP/M](https://en.wikipedia.org/wiki/CP/M) and [ZX Spectrum](https://en.wikipedia.org/wiki/ZX_Spectrum).  
+	Build [`test-Z80`](https://zxe.io/manpages/test-Z80.1.html), a tool that runs various Z80-specific tests for [CP/M](https://en.wikipedia.org/wiki/CP/M) and [ZX Spectrum](https://en.wikipedia.org/wiki/ZX_Spectrum).  
 	The default is `NO`.
 
 <span id="cmake_package_source_code_options">The second group of package-specific options</span> configures the source code of the library by predefining macros that enable [optional features](https://zxe.io/software/Z80/documentation/latest/introduction.html#optional-features):
