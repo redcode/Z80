@@ -2136,7 +2136,6 @@ INSN(ed_prefix)
 								      \
 	if ((self->cycles += 4) >= self->cycle_limit)		      \
 		{						      \
-		Q_0;						      \
 		RESUME = Z80_RESUME_XY;				      \
 		return 0;					      \
 		}						      \
@@ -2239,8 +2238,7 @@ INSN(xy_illegal)
 /*----------------------------------------------------------------------------.
 | In 2026, Tony Brewer discovered that fetching a DDh or FDh prefix zeroes Q. |
 | Since the final instruction also modifies Q, this behavior is only emulated |
-| in the prefixed versions of `ccf/scf` and before exiting the emulation with |
-| a `Z80::resume` code equal to `Z80_RESUME_XY` or `Z80_RESUME_IM0_XY`.	      |
+| in the prefixed versions of `ccf/scf`.				      |
 |									      |
 | References:								      |
 | * https://stardot.org.uk/forums/viewtopic.php?p=481595#p481595	      |
@@ -2897,7 +2895,6 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 								im0_advance_xy:
 								if ((self->cycles += 6) >= self->cycle_limit)
 									{
-									Q_0;
 									RESUME = Z80_RESUME_IM0_XY;
 									goto im0_finalize;
 									}
