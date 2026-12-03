@@ -537,13 +537,13 @@ static Z_ALWAYS_INLINE void write_16b(Z80 *self, zuint16 address, zuint16 value)
 |									       |
 | In 2022, azesmbog discovered that the Zilog Z0840004PSC behaves like an NEC  |
 | NMOS in `ccf/scf` [4.2, 6], and that sometimes YF/XF are unstable in these   |
-| instructions on many CPUs, regardless of manufacturer. The same CPU can be   |
-| stable on one machine and unstable on another, which indicates that factors  |
-| such as clock signal, voltage or temperature are at play [5, 7]. In 2024,    |
-| Alexey Kovrigin (AKA creator) provided test results from a Zilog Z0840006PSC |
-| also displaying NEC NMOS behavior [7.1]. This suggests that the Z084000*PSC  |
-| family uses a different die or a fabrication process that fixes the leakage  |
-| of internal data through YF and XF in the `ccf/scf` instructions.	       |
+| instructions on many CPUs, regardless of the manufacturer. The same CPU can  |
+| be stable on one machine and unstable on another, which indicates that       |
+| factors such as clock signal, voltage or temperature are at play [5, 7].     |
+| In 2024, Alexey Kovrigin (AKA creator) provided test results from a Zilog    |
+| Z0840006PSC also displaying NEC NMOS behavior [7.1]. This suggests that the  |
+| Z084000*PSC family uses a different die or a fabrication process that fixes  |
+| the leakage of internal data through YF/XF in the `ccf/scf` instructions.    |
 |									       |
 | References:								       |
 | 1. https://worldofspectrum.org/forums/discussion/20345		       |
@@ -938,7 +938,7 @@ static zuint8 ggg(Z80 *self, zuint8 offset, zuint8 value)
 		value >>= 1;
 		break;
 
-		/* Uncoment to avoid compiler warnings */
+		/* Uncomment to avoid compiler warnings */
 		/*default: cf = 0;*/
 		}
 
