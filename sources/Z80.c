@@ -2224,7 +2224,7 @@ INSN(ed_illegal)
 
 
 /*-------------------------------------------------------------------------.
-| Illegal opcodes prefixed with DDh or FDh make the CPU ignore the prefix, |
+| Illegal opcodes prefixed with DDh or FDh make the CPU ignore the prefix. |
 | As a result, the byte that immediately follows the prefix is treated as  |
 | the first byte of a new instruction. The prefix takes 4 T-states.	   |
 '=========================================================================*/
