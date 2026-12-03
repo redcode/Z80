@@ -39,6 +39,7 @@ concurrency:
 
 env:
   TEST_FILES_QUERY_URL: 'https://api.github.com/repos/SingleStepTests/z80/releases/latest'
+  TEST_FILES_QUERY_HEADER: 'Authorization: Bearer ${{ github.token }}'
   TEST_FILES_PATH: '*/v1'
   BUILD_SHARED_LIBS: YES
   CMAKE_BUILD_TYPE: Release
@@ -99,7 +100,7 @@ jobs:
     - name: Fetch test files
       run: |
         mkdir -p "${{ github.workspace }}/build/step-tests"
-        wget -qO- $(wget -qO- "${{ env.TEST_FILES_QUERY_URL }}" | jq -r .tarball_url) |
+        wget -qO- --header="${{ env.TEST_FILES_QUERY_HEADER }}" --tries=5 $(wget -qO- --header="${{ env.TEST_FILES_QUERY_HEADER }}" --tries=5 "${{ env.TEST_FILES_QUERY_URL }}" | jq -r .tarball_url) |
         gzip -cd |
         tar -C "${{ github.workspace }}/build/step-tests" --strip-components=2 -xf - $([[ $(tar --version | head -n 1 | cut -d " " -f 1) = tar ]] && echo --wildcards) "${{ env.TEST_FILES_PATH }}"
 
