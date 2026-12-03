@@ -2,6 +2,7 @@ name: Build and test library
 
 on:
   push:
+    branches: [master]
     paths:
     - '.github/workflows/build-and-test-library.yml'
     - 'API/**'
@@ -11,7 +12,7 @@ on:
     - 'sources/test-Z80.c'
     - 'sources/Z80.c'
     - 'sources/Z80.rc.in'
-    - 'support/*.sha3-512'
+    - 'support/**'
     - 'CMakeLists.txt'
   pull_request:
     paths:
@@ -23,8 +24,26 @@ on:
     - 'sources/test-Z80.c'
     - 'sources/Z80.c'
     - 'sources/Z80.rc.in'
-    - 'support/*.sha3-512'
+    - 'support/**'
     - 'CMakeLists.txt'
+  workflow_dispatch:
+    inputs:
+      os:
+        description: 'Operating system'
+        required: true
+        type: choice
+        options: [macos-latest, ubuntu-latest, windows-latest]
+        default: ubuntu-latest
+      qff:
+        description: 'Z80_WITH_QFF'
+        required: true
+        type: choice
+        options: ['YES', 'NO']
+        default: 'YES'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 env:
   ZETA_TARBALL_URL: 'http://zxe.io/software/Zeta/download/Zeta-latest.tar.xz'
@@ -42,6 +61,7 @@ env:
   Z80_WITH_STEP_TESTING_TOOL: NO
   Z80_WITH_TESTING_TOOL: YES
   Z80_WITH_EXECUTE: YES
+  Z80_WITH_FAST_R: NO
   Z80_WITH_FULL_IM0: YES
   Z80_WITH_IM0_RETX_NOTIFICATIONS: YES
   Z80_WITH_PARITY_COMPUTATION: NO
@@ -53,14 +73,19 @@ env:
 
 jobs:
   build-and-test-library:
+    name: "build-and-test-library (os: ${{ matrix.os }}, qff: ${{ matrix.qff }})"
     runs-on: ${{ matrix.os }}
-
     strategy:
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: >-
+          ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', github.event.inputs.os))
+          || fromJSON('["macos-latest", "ubuntu-latest", "windows-latest"]') }}
+        qff: >-
+          ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', github.event.inputs.qff))
+          || fromJSON('["YES", "NO"]') }}
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Install dependencies (POSIX)
       if: startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'ubuntu')
@@ -74,6 +99,12 @@ jobs:
       run: |
         mkdir "${{ github.workspace }}\build"
         curl -L "${{ env.ZETA_TARBALL_URL }}" | 7z x -txz -si -so | 7z x -si -ttar -o"${{ github.workspace }}\build" Zeta/API/Z
+
+    - name: Install mandoc (Ubuntu)
+      if: startsWith(matrix.os, 'ubuntu')
+      run: |
+        sudo apt-get update
+        sudo apt-get -y install mandoc
 
     - name: Configure CMake
       run: >-
@@ -92,16 +123,22 @@ jobs:
         -DZ80_WITH_STEP_TESTING_TOOL=${{ env.Z80_WITH_STEP_TESTING_TOOL }}
         -DZ80_WITH_TESTING_TOOL=${{ env.Z80_WITH_TESTING_TOOL }}
         -DZ80_WITH_EXECUTE=${{ env.Z80_WITH_EXECUTE }}
+        -DZ80_WITH_FAST_R=${{ env.Z80_WITH_FAST_R }}
         -DZ80_WITH_FULL_IM0=${{ env.Z80_WITH_FULL_IM0 }}
         -DZ80_WITH_IM0_RETX_NOTIFICATIONS=${{ env.Z80_WITH_IM0_RETX_NOTIFICATIONS }}
         -DZ80_WITH_PARITY_COMPUTATION=${{ env.Z80_WITH_PARITY_COMPUTATION }}
         -DZ80_WITH_PRECOMPUTED_DAA=${{ env.Z80_WITH_PRECOMPUTED_DAA }}
         -DZ80_WITH_Q=${{ env.Z80_WITH_Q }}
+        -DZ80_WITH_QFF=${{ matrix.qff }}
         -DZ80_WITH_SPECIAL_RESET=${{ env.Z80_WITH_SPECIAL_RESET }}
         -DZ80_WITH_UNOFFICIAL_RETI=${{ env.Z80_WITH_UNOFFICIAL_RETI }}
         -DZ80_WITH_ZILOG_NMOS_LD_A_IR_BUG=${{ env.Z80_WITH_ZILOG_NMOS_LD_A_IR_BUG }}
         -B "${{ github.workspace }}/build"
         -S "${{ github.workspace }}"
+
+    - name: Lint manpage
+      if: startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'ubuntu')
+      run: mandoc -T lint "${{ github.workspace }}/build/test-Z80.1"
 
     - name: Build
       run: cmake --build "${{ github.workspace }}/build" --config ${{ env.CMAKE_BUILD_TYPE }} --verbose

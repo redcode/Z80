@@ -2,19 +2,29 @@ name: Build documentation
 
 on:
   push:
+    branches: [master]
     paths:
     - '.github/workflows/build-documentation.yml'
     - 'API/**'
     - 'CMake/**'
-    - 'documentation/**'
+    - 'documentation/CMakeLists.txt'
+    - 'documentation/conf.py'
+    - 'documentation/*.rst'
     - 'CMakeLists.txt'
   pull_request:
     paths:
     - '.github/workflows/build-documentation.yml'
     - 'API/**'
     - 'CMake/**'
-    - 'documentation/**'
+    - 'documentation/CMakeLists.txt'
+    - 'documentation/conf.py'
+    - 'documentation/*.rst'
     - 'CMakeLists.txt'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 env:
   ZETA_TARBALL_URL: 'http://zxe.io/software/Zeta/download/Zeta-latest.tar.xz'
@@ -32,10 +42,11 @@ env:
 
 jobs:
   build-documentation:
+    name: build-documentation
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Install build tools
       run: |
