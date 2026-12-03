@@ -461,7 +461,7 @@ struct Z80 {
 
 	zuint8 im;
 
-	/** @brief Requests pending to be responded. */
+	/** @brief Requests pending to be serviced. */
 
 	zuint8 request;
 
@@ -530,17 +530,27 @@ struct Z80 {
 
 #define Z80_OPTION_YQ 32
 
+/** @brief <tt>@ref Z80::options</tt> bitmask that selects the behavior B of
+  * YF and XF in the emulation of the @c ccf and @c scf instructions. */
+
+#define Z80_OPTION_XCF_B (32 | 8)
+
+/** @brief <tt>@ref Z80::options</tt> bitmask that selects the behavior C of
+  * YF and XF in the emulation of the @c ccf and @c scf instructions. */
+
+#define Z80_OPTION_XCF_C 32
+
 /** @brief <tt>@ref Z80::options</tt> bitmask that enables full emulation of the
   * Zilog NMOS models. */
 
 #define Z80_MODEL_ZILOG_NMOS \
-	(Z80_OPTION_LD_A_IR_BUG | Z80_OPTION_XQ | Z80_OPTION_YQ)
+	(Z80_OPTION_LD_A_IR_BUG | Z80_OPTION_XCF_B)
 
 /** @brief <tt>@ref Z80::options</tt> bitmask that enables full emulation of the
   * Zilog CMOS models. */
 
 #define Z80_MODEL_ZILOG_CMOS \
-	(Z80_OPTION_OUT_VC_255 | Z80_OPTION_XQ | Z80_OPTION_YQ)
+	(Z80_OPTION_OUT_VC_255 | Z80_OPTION_XCF_B)
 
 /** @brief <tt>@ref Z80::options</tt> bitmask that enables full emulation of the
   * NEC NMOS models. */
@@ -552,7 +562,7 @@ struct Z80 {
   * ST CMOS models. */
 
 #define Z80_MODEL_ST_CMOS \
-	(Z80_OPTION_OUT_VC_255 | Z80_OPTION_LD_A_IR_BUG | Z80_OPTION_YQ)
+	(Z80_OPTION_OUT_VC_255 | Z80_OPTION_LD_A_IR_BUG | Z80_OPTION_XCF_C)
 
 /** @brief <tt>@ref Z80::request</tt> bitmask that prevents the NMI signal from
   * being accepted. */

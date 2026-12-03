@@ -145,7 +145,17 @@ NO)
 
 option(${PROJECT_NAME}_WITH_Q
 "${PROJECT_NAME}: \
-Build the implementation of Q."
+Build the implementation of Q that treats this factor as a copy of the \
+updated value of the F register, which allows emulating the cases of \
+undocumented behavior of the `ccf/scf` instructions found on Zilog CPU \
+models."
+NO)
+
+option(${PROJECT_NAME}_WITH_QFF
+"${PROJECT_NAME}: \
+Build the implementation of Q that treats this factor as a flip-flop, \
+which allows emulating all known cases of undocumented behavior of the \
+`ccf/scf` instructions."
 NO)
 
 option(${PROJECT_NAME}_WITH_SPECIAL_RESET
@@ -258,6 +268,7 @@ target_compile_definitions(
 	$<$<BOOL:${${PROJECT_NAME}_WITH_PARITY_COMPUTATION}>:Z80_WITH_PARITY_COMPUTATION>
 	$<$<BOOL:${${PROJECT_NAME}_WITH_PRECOMPUTED_DAA}>:Z80_WITH_PRECOMPUTED_DAA>
 	$<$<BOOL:${${PROJECT_NAME}_WITH_Q}>:Z80_WITH_Q>
+	$<$<BOOL:${${PROJECT_NAME}_WITH_QFF}>:Z80_WITH_QFF>
 	$<$<BOOL:${${PROJECT_NAME}_WITH_SPECIAL_RESET}>:Z80_WITH_SPECIAL_RESET>
 	$<$<BOOL:${${PROJECT_NAME}_WITH_UNOFFICIAL_RETI}>:Z80_WITH_UNOFFICIAL_RETI>
 	$<$<BOOL:${${PROJECT_NAME}_WITH_ZILOG_NMOS_LD_A_IR_BUG}>:Z80_WITH_ZILOG_NMOS_LD_A_IR_BUG>)
@@ -365,7 +376,9 @@ if(${PROJECT_NAME}_WITH_STEP_TESTING_TOOL)
 	target_compile_definitions(
 		step-test-${PROJECT_NAME} PRIVATE
 		$<$<BOOL:${${PROJECT_NAME}_WITH_EXECUTE}>:STEP_TEST_Z80_WITH_EXECUTE>
-		$<$<BOOL:${${PROJECT_NAME}_WITH_FAST_R}>:STEP_TEST_Z80_WITH_FAST_R>)
+		$<$<BOOL:${${PROJECT_NAME}_WITH_FAST_R}>:STEP_TEST_Z80_WITH_FAST_R>
+		$<$<BOOL:${${PROJECT_NAME}_WITH_Q}>:STEP_TEST_Z80_WITH_Q>
+		$<$<BOOL:${${PROJECT_NAME}_WITH_QFF}>:STEP_TEST_Z80_WITH_QFF>)
 
 	_install_tool(step-test-${PROJECT_NAME} ${PROJECT_NAME}_Testing)
 endif()

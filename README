@@ -227,7 +227,17 @@ library by predefining macros that enable optional features:
         The default is `NO`.
 
     -DZ80_WITH_Q=(YES|NO)
-        Build the implementation of Q.
+        Build the implementation of Q that treats this factor as a copy of the
+        updated value of the F register, which allows emulating only those cases
+        of undocumented behavior of the `ccf/scf` instructions found on Zilog
+        CPU models.
+        The default is `NO`.
+
+    -DZ80_WITH_QFF=(YES|NO)
+        Build the implementation of Q that treats this factor as a flip-flop,
+        which allows emulating all known cases of undocumented behavior of the
+        `ccf/scf` instructions.
+        This option takes precedence over `Z80_WITH_Q`.
         The default is `NO`.
 
     -DZ80_WITH_SPECIAL_RESET=(YES|NO)
@@ -251,7 +261,7 @@ shared library:
     -DZ80_WITH_EXECUTE=YES
     -DZ80_WITH_FULL_IM0=YES
     -DZ80_WITH_IM0_RETX_NOTIFICATIONS=YES
-    -DZ80_WITH_Q=YES
+    -DZ80_WITH_QFF=YES
     -DZ80_WITH_ZILOG_NMOS_LD_A_IR_BUG=YES
 
 3.3.  Build and install
@@ -352,6 +362,7 @@ the same name as their CMake equivalents:
     #define Z80_WITH_PARITY_COMPUTATION
     #define Z80_WITH_PRECOMPUTED_DAA
     #define Z80_WITH_Q
+    #define Z80_WITH_QFF
     #define Z80_WITH_SPECIAL_RESET
     #define Z80_WITH_UNOFFICIAL_RETI
     #define Z80_WITH_VOLATILE_CYCLES

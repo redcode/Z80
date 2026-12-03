@@ -18,13 +18,22 @@ Real Z80 CPUs overlap some operations of certain instructions with the fetch pha
 Normal RESET
 ------------
 
-BUSREQ and WAIT
----------------
+BUSREQ
+------
 
 Optional features
 =================
 
 There are several optional features in the Z80 library that can be enabled or disabled at compile time to adjust the emulator to the needs of your project. The following subsections describe each of these features and provide recommendations for package maintainers regarding whether or not to enable them when generating distribution packages of the shared library.
+
+:c:func:`z80_execute`
+---------------------
+
+This function performs a partial emulation of the Z80 CPU that ignores interrupts and the special RESET. It is somewhat faster than :c:func:`z80_run`, since the emulation loop does not have to check each iteration for pending interrupts before executing the instruction.
+
+Not enabling the implementation of this function allows a slight reduction in the size of the library, but it is usually marginal.
+
+Package maintainers should enable the implementation of the :c:func:`z80_execute` function.
 
 Fast R
 ------
@@ -37,43 +46,44 @@ Enabling this feature skips the copy and restoration of R7. On return, :c:data:`
 
 Package maintainers should **not enable** the Fast R feature, as :c:data:`Z80::r<Z80.r>` is part of the public interface and consumers may read it directly between calls. Applications that perform cycle-accurate emulation may enable it when compiling from source.
 
-:c:func:`z80_execute`
----------------------
-
-This function performs a partial emulation of the Z80 CPU that ignores interrupts and the special RESET. It is somewhat faster than :c:func:`z80_run`, since the emulation loop does not have to check each iteration for pending interrupts before executing the instruction.
-
-Not enabling the implementation of this function allows a slight reduction in the size of the library, but it is usually marginal.
-
-Package maintainers should enable the implementation of the :c:func:`z80_execute` function.
-
 Interrupt mode 0
 ----------------
 
-The interrupt mode 0 executes an instruction supplied to the CPU via the data bus. Real Z80 chips can execute any instruction, even illegal ones, and also long sequences of ``DDh/FDh`` prefixes, although most existing hardware only uses a few instructions from the control transfer groups.
+The maskable interrupt response in mode 0 executes an instruction supplied to the CPU via the data bus. Although most existing hardware only uses a few instructions from the control transfer groups, a real Z80 CPU can execute any instruction, even illegal ones, and also long sequences of ``DDh/FDh`` prefixes.
 
 The Z80 library includes two different implementations of this interrupt mode: full, which emulates everything; and reduced, which emulates only the ``jp WORD``, ``call WORD`` and ``rst N`` instructions.
 
-Enabling the full implementation of the interrupt mode 0 can increase the size of the library by 1 or 2 KB approximately (depending on the target ISA and the executable format).
+Enabling the full implementation of the interrupt mode 0 can increase the size of the library by 1 or 2 KiB approximately (depending on the target ISA and the executable format).
 
 Package maintainers should enable the full implementation of the interrupt mode 0.
 
-Notifications of ``reti`` and ``retn`` in the interrupt mode 0
---------------------------------------------------------------
+Notifications of ``reti`` and ``retn`` during the maskable interrupt response in mode 0
+---------------------------------------------------------------------------------------
 
-The Z80 emulator notifies the fetch of the instructions ``reti`` and ``retn`` through the callbacks :c:data:`Z80::reti<Z80.reti>` and :c:data:`Z80::retn<Z80.retn>`. This simplifies the emulation of chips such as the Zilog Z80 CTC, which monitors the appearance of the ``reti`` instruction on the data bus to evaluate whether the CPU is returning from an ISR.
+The Z80 emulator notifies the fetch of the instructions ``reti`` and ``retn`` through the callbacks :c:data:`Z80::reti<Z80.reti>` and :c:data:`Z80::retn<Z80.retn>`, respectively. This simplifies the emulation of chips such as the Zilog Z80 CTC, which monitors the appearance of the ``reti`` instruction on the data bus to evaluate whether the CPU is returning from an ISR.
 
 It is presumed that the Z80 CTC is not capable of detecting ``reti`` when executed through interrupt mode 0. Furthermore, there is no known hardware that supplies these instructions to the CPU during the interrupt response. However, the notifications of ``reti`` and ``retn`` in the interrupt mode 0 have no impact on speed, the increase in the size of the library is minimal, and they can be disabled at runtime anyway.
 
 Package maintainers should enable notifications of ``reti`` and ``retn`` in the interrupt mode 0, just in case.
 
-Q
--
+Parity computation
+------------------
 
-Q is an abstraction of certain ALU latches related to flag computation. The state of Q affects the undocumented flags X and Y in the ``ccf`` and ``scf`` instructions of Z80 CPUs from Zilog and other manufacturers.
+Package maintainers should not enable parity computation.
 
-Enabling the implementation of this feature adds code to update the value of Q in each instruction and interrupt response, which slightly increases the size of the library and, depending on the target ISA and the specific microarchitecture of the host CPU, can result in a performance loss of up to 2.4%.
+Precomputed ``daa``
+-------------------
 
-Package maintainers should, however, enable the implementation of Q, as it is necessary for the emulator to pass all tests.
+Package maintainers should not enable precomputed precomputed ``daa``.
+
+Q and QFF
+---------
+
+The undocumented flags XF and YF of the ``ccf`` and ``scf`` instructions depend on an internal state that reflects whether the previous instruction modified the flags. The library provides two abstractions of this state: Q, which models it as a copy of the F register, and QFF, which models it as a virtual flip-flop.
+
+Q is the original implementation. Because it stores a copy of F, it cannot determine whether the previous instruction modified the flags when F is zero, and it forces the host CPU to wait for the new value of F before it can update both F and Q. QFF fixes both shortcomings: it records the information as a boolean, and setting it to 1 does not depend on F, so it should parallelize better. QFF is also required to emulate the behavior of the ST CMOS models. If both options are enabled, QFF takes precedence over Q.
+
+Package maintainers should enable QFF.
 
 Special RESET
 -------------
@@ -82,7 +92,7 @@ The special RESET is a little-known pseudo-interrupt described in U.S. Patent No
 
 Enabling the implementation of the special RESET is discouraged because it adds extra operations that slightly affect the speed of interrupt responses and the resumption of the HALT state.
 
-Package maintainers **should not enable** the implementation of the special RESET.
+Package maintainers should not enable the special RESET.
 
 Unofficial ``reti`` opcodes
 ---------------------------
@@ -93,7 +103,7 @@ Some Z80 CPU emulators assign the 4 opcodes whose bit 3 is ``0`` to ``retn``, an
 
 Enabling unofficial ``reti`` opcodes will configure the instructions ``ED5Dh``, ``ED6Dh`` and ``ED7Dh`` as ``reti``, causing their execution to be notified through the :c:data:`Z80::reti<Z80.reti>` callback rather than :c:data:`Z80::retn<Z80.retn>`.
 
-Package maintainers should **never enable** unofficial ``reti`` opcodes.
+Package maintainers should never enable unofficial ``reti`` opcodes.
 
 Zilog NMOS bug of the ``ld a,i`` and ``ld a,r`` instructions
 ------------------------------------------------------------

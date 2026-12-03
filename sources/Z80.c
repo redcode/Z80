@@ -74,14 +74,14 @@
 
 
 /* MARK: - Precomputed Values of AF for `daa` */
-/*---------------------------------------------------------------------------.
-| Enabling `Z80_WITH_PRECOMPUTED_DAA` makes the `daa` instruction faster by  |
-| using a lookup table. However, this instruction is rarely used in typical  |
-| programs, so the overall speedup is minimal, and incresing the size of the |
-| emulator by 2 KiB may negatively impact cache efficiency. It is therefore  |
-| recommended to leave this option disabled unless serious profiling on the  |
-| target platform shows a significant benefit.				     |
-'===========================================================================*/
+/*----------------------------------------------------------------------------.
+| Enabling `Z80_WITH_PRECOMPUTED_DAA` makes the `daa` instruction faster by   |
+| using a lookup table. However, this instruction is rarely used in typical   |
+| programs, so the overall speedup is minimal, and increasing the size of the |
+| emulator by 2 KiB may negatively impact cache efficiency. It is therefore   |
+| recommended to leave this option disabled unless serious profiling on the   |
+| target platform shows a significant benefit.				      |
+'============================================================================*/
 
 #ifdef Z80_WITH_PRECOMPUTED_DAA
 #	define H(value) Z_UINT16(0x##value)
@@ -517,22 +517,95 @@ static Z_ALWAYS_INLINE void write_16b(Z80 *self, zuint16 address, zuint16 value)
 	(((zuint##width)((lhs ^ rhs) & (lhs ^ result)) >> (width - 3)) & PF)
 
 /*-----------------------------------------------------------------------------.
-| Q serves as an abstraction for a set of latches related to flag computation. |
+| Q serves as an abstraction for internal states related to flag computation.  |
 | From an emulation perspective, instructions that affect the flags copy the   |
 | final value of F to Q, whereas instructions that do not affect the flags     |
 | (including `ex af,af'`, `pop af`, internal NOPs and interrupt responses) set |
-| Q to 0. Q is used to compute YF and XF in the `ccf` and `scf` instructions.  |
+| Q to 0. QFF is an alternative abstraction that models this information as a  |
+| virtual flip-flop and, unlike Q, makes it possible to know whether or not    |
+| the previous instruction affected the flags when F is 0.		       |
+|									       |
+| The behavior of YF and XF in the `ccf/scf` instructions had been a mystery   |
+| for decades until Patrik Rak cracked it in 2012, confirming that both flags  |
+| are taken, respectively, from bits 5 and 3 of the result of `(Q ^ F) | A`    |
+| [1, 2]. This applies to most Zilog Z80 models. In 2018, however, David Banks |
+| (AKA hoglet) discovered that NEC NMOS models take both flags directly from   |
+| A, and at least one ST CMOS model does the same but keeps YF unchanged if    |
+| the previous instruction did not affect the flags [3]. Banks' original paper |
+| described the behavior of YF on ST CMOS as `(YQ ^ YF) | A.5`, but was later  |
+| corrected in 2024 [4.1, 5]; the processor tested was an ST Z84C00HB6 [4.1].  |
+|									       |
+| In 2022, azesmbog discovered that the Zilog Z0840004PSC behaves like an NEC  |
+| NMOS in `ccf/scf` [4.2, 6], and that sometimes YF/XF are unstable in these   |
+| instructions on many CPUs, regardless of manufacturer. The same CPU can be   |
+| stable on one machine and unstable on another, which indicates that factors  |
+| such as clock signal, voltage or temperature are at play [5, 7]. In 2024,    |
+| Alexey Kovrigin (AKA creator) provided test results from a Zilog Z0840006PSC |
+| also displaying NEC NMOS behavior [7.1]. This suggests that the Z084000*PSC  |
+| family uses a different die or a fabrication process that fixes the leakage  |
+| of internal data through YF and XF in the `ccf/scf` instructions.	       |
 |									       |
 | References:								       |
-| * https://worldofspectrum.org/forums/discussion/20345			       |
-| * https://worldofspectrum.org/forums/discussion/41704			       |
+| 1. https://worldofspectrum.org/forums/discussion/20345		       |
+| 2. https://worldofspectrum.org/forums/discussion/41704		       |
+| 3. Banks, David (2018-08-21). "Undocumented Z80 Flags" rev. 1.0.	       |
+|     * https://github.com/hoglet67/Z80Decoder/wiki/Undocumented-Flags	       |
+|     * https://stardot.org.uk/forums/download/file.php?id=39831	       |
+| 4. https://github.com/redcode/Z80_XCF_Flavor/issues/2			       |
+|     1. https://github.com/redcode/Z80_XCF_Flavor/issues/2#issuecomment-21188 |
+|        69832								       |
+|     2. https://github.com/redcode/Z80_XCF_Flavor/issues/2#issuecomment-21259 |
+|        16635								       |
+| 5. https://github.com/hoglet67/Z80Decoder/wiki/Unstable-CCF-SCF-Behaviour    |
+| 6. https://discord.com/channels/654774470652723220/689220116801650811/940920 |
+|    607892209694							       |
+| 7. https://zx-pk.ru/threads/34173-revers-inzhiniring-z80.html		       |
+|    1. https://zx-pk.ru/showpost.php?p=1204448				       |
+|									       |
+|------------------------------------------------------------------------------|
+| # | Models			       | YF		   | XF		       |
+|---+----------------------------------+-------------------+-------------------|
+| A | NEC NMOS and Zilog Z084000*PSC   | A.5		   | A.3	       |
+| B | Zilog, except Z084000*PSC	       | A.5 | (YQi ^ YFi) | A.3 | (XQi ^ XFi) |
+| C | ST CMOS (at least Z84C00HB6)     | QFF ? A.5 : YFi   | A.3	       |
+|------------------------------------------------------------------------------|
+|									       |
+| Enabling `Z80_WITH_Q` emulates Q according to Patrik Rak's description; in   |
+| this case, `Z80::options` is used as a bitmask to select which bits from     |
+| `(Q ^ F)` are ORed with A. This allows emulating Zilog, NEC NMOS and the     |
+| old, incorrect behavior of ST CMOS described by David Banks.		       |
+|									       |
+| Enabling `Z80_WITH_QFF` takes priority over `Z80_WITH_Q` and treats Q as a   |
+| flip-flop, which should parallelize better and is necessary to emulate the   |
+| actual behavior of ST CMOS.						       |
 '=============================================================================*/
 
-#ifdef Z80_WITH_Q
-#	define FLAGS Q = F
-#	define Q_0   Q = 0;
+#if defined(Z80_WITH_QFF)
+	static Z_ALWAYS_INLINE zuint8 faqtor(Z80 *self)
+		{
+		switch ((OPTIONS >> 3) & 5)
+			{
+			case 4:  /* C */
+			return (zuint8)((AF >> (Q << 3)) & YF) | (A & XF);
+
+			case 5:  /* B */
+			return ((F & (zuint8)(Q - 1)) | A) & YXF;
+
+			default: /* A */
+			return A_YX;
+			}
+		}
+
+#	define FAQTOR faqtor(self)
+#	define FLAGS  Q = 1; F
+#	define Q_0    Q = 0;
+#elif defined(Z80_WITH_Q)
+#	define FAQTOR ((((F ^ Q) & OPTIONS) | A) & YXF)
+#	define FLAGS  Q = F
+#	define Q_0    Q = 0;
 #else
-#	define FLAGS F
+#	define FAQTOR A_YX
+#	define FLAGS  F
 #	define Q_0
 #endif
 
@@ -682,7 +755,7 @@ static void uuu(Z80 *self, zuint8 offset, zuint8 rhs)
 		case 0: /* add */
 		t = A + rhs;
 
-		f =	((zuint)A + rhs > 255)     | /* CF = carry	*/
+		f =	((zuint)A + rhs > 255)	   | /* CF = carry	*/
 			PF_OVERFLOW(8, t, A, ~rhs) | /* PF = overflow	*/
 			((A ^ rhs ^ t) & HF);	     /* HF = half-carry */
 						     /* NF = 0		*/
@@ -1045,6 +1118,13 @@ static Z_ALWAYS_INLINE zuint8 m(Z80 *self, zuint8 offset, zuint8 value)
 	return 16
 
 
+#ifdef Z80_WITH_QFF
+#	define XCF_SET_FLAGS(flags) F = flags; Q = 1
+#else
+#	define XCF_SET_FLAGS(flags) FLAGS = flags
+#endif
+
+
 #define ADD_16(lhs, rhs, pc_increment)					     \
 	zuint16 n = rhs;						     \
 	zuint32 t = lhs + n;						     \
@@ -1214,7 +1294,7 @@ static Z_ALWAYS_INLINE zuint8 m(Z80 *self, zuint8 offset, zuint8 value)
 | MEMPTR to `PCi + 1` during the extra M-cycle [4]. However, this information  |
 | was not announced anywhere and went unnoticed by the emulation community     |
 | until 2023, when Manuel Sainz de Baranda y Goñi rediscovered the same	       |
-| behaviour in all four I/O block instructions: `inir`, `indr`, `otir` and     |
+| behavior in all four I/O block instructions: `inir`, `indr`, `otir` and      |
 | `otdr` [5].								       |
 |									       |
 | References:								       |
@@ -1293,9 +1373,9 @@ static Z_ALWAYS_INLINE zuint8 m(Z80 *self, zuint8 offset, zuint8 value)
 /* MARK: - Forward Declarations */
 
 static Insn const insn_table	  [256];
-static Insn const cb_insn_table   [256];
-static Insn const ed_insn_table   [256];
-static Insn const xy_insn_table   [256];
+static Insn const cb_insn_table	  [256];
+static Insn const ed_insn_table	  [256];
+static Insn const xy_insn_table	  [256];
 static Insn const xy_cb_insn_table[256];
 
 
@@ -1461,7 +1541,7 @@ INSN(cpdr     ) {CPXR(--);							      }
 |  V (XY+OFFSET)      <--XY-->0011010v<OFFSET>	szy|xv|.  23:443543  |
 |--------------------------------------------------------------------|
 | (*) Undocumented instruction.					     |
-| (|) The flag is explained in table U/V.			     |
+| (|) Flag explained in table U/V.				     |
 '===================================================================*/
 
 INSN(U_a_K	   ) {U0(K0); PC++;							return	4;}
@@ -1507,7 +1587,9 @@ INSN(daa)
 #	ifdef Z80_WITH_PRECOMPUTED_DAA
 		zuint16 afi = AF;
 
-#		ifdef Z80_WITH_Q
+#		if defined(Z80_WITH_QFF)
+			Q = 1;
+#		elif defined(Z80_WITH_Q)
 			Q = (zuint8)
 #		endif
 		(AF = daa_af_table[
@@ -1565,37 +1647,13 @@ INSN(neg)
 	}
 
 
-/*---------------------------------------------------------------------------.
-| `ccf` and `scf` are the only instructions in which Q affects the flags.    |
-| Patrik Rak cracked the behavior of YF and XF in 2012, confirming that they |
-| are taken, respectively, from bits 5 and 3 of the result of `(Q ^ F) | A`  |
-| [1, 2]. This applies to all Zilog Z80 models, both NMOS and CMOS. In 2018, |
-| David Banks (AKA hoglet) discovered that at least some ST CMOS models do   |
-| not set XF according to this formula and instead take this flag from bit 3 |
-| of A, whereas NEC NMOS models take both flags from A [3].		     |
-|									     |
-| References:								     |
-| 1. https://worldofspectrum.org/forums/discussion/20345		     |
-| 2. https://worldofspectrum.org/forums/discussion/41704		     |
-| 3. Banks, David (2018-08-21). "Undocumented Z80 Flags" rev. 1.0.	     |
-|     * https://github.com/hoglet67/Z80Decoder/wiki/Undocumented-Flags	     |
-|     * https://stardot.org.uk/forums/download/file.php?id=39831	     |
-'===========================================================================*/
-
 INSN(ccf)
 	{
-	FLAGS = (zuint8)(
-		(F_SZPC ^ CF) | /* SF, ZF, PF unchanged; CF = ~CFi	    */
-		/* Zilog:    YF = A.5 | (YFi ^ YQi); XF = A.3 | (XFi ^ XQi) */
-		/* ST CMOS:  YF = A.5 | (YFi ^ YQi); XF = A.3		    */
-		/* NEC NMOS: YF = A.5; XF = A.3				    */
-#		ifdef Z80_WITH_Q
-			((((F ^ Q) & OPTIONS) | A) & YXF) |
-#		else
-			(A & YXF) |
-#		endif
-		(F_C << 4)); /* HF = CFi */
-			     /* NF = 0	 */
+	XCF_SET_FLAGS((zuint8)(
+		(F_SZPC ^ CF) | /* SF, ZF, PF unchanged; CF = ~CFi */
+		FAQTOR	      | /* YF = FaQtor.5; XF = FaQtor.3	   */
+		(F_C << 4)));	/* HF = CFi			   */
+				/* NF = 0			   */
 	PC++;
 	return 4;
 	}
@@ -1603,17 +1661,11 @@ INSN(ccf)
 
 INSN(scf)
 	{
-	FLAGS = F_SZP | /* SF, ZF, PF unchanged				    */
-		/* Zilog:    YF = A.5 | (YFi ^ YQi); XF = A.3 | (XFi ^ XQi) */
-		/* ST CMOS:  YF = A.5 | (YFi ^ YQi); XF = A.3		    */
-		/* NEC NMOS: YF = A.5; XF = A.3				    */
-#		ifdef Z80_WITH_Q
-			((((F ^ Q) & OPTIONS) | A) & YXF) |
-#		else
-			(A & YXF) |
-#		endif
-		CF; /* CF = 1	  */
-		    /* HF, NF = 0 */
+	XCF_SET_FLAGS(
+		F_SZP  | /* SF, ZF, PF unchanged	 */
+		FAQTOR | /* YF = FaQtor.5; XF = FaQtor.3 */
+		CF);     /* CF = 1			 */
+			 /* HF, NF = 0			 */
 	PC++;
 	return 4;
 	}
@@ -1862,15 +1914,13 @@ INSN(bit_N_vhl)
 	/*----------------------------------------------------------------.
 	| This is the only instruction in which MEMPTR affects the flags. |
 	| YF and XF are taken, respectively, from bits 13 and 11 of this  |
-	| internal register whose behavior was cracked in 2006 by boo_boo |
-	| and Vladimir Kladov. Official schematics refer to this register |
-	| as WZ, but this emulator uses the name "MEMPTR" to honor those  |
-	| who cracked it.						  |
+	| internal register whose behavior was cracked in 2006 by         |
+	| Stanislav Lomakin (AKA boo_boo) and Vladimir Kladov.		  |
 	|								  |
 	| References:							  |
 	| * https://zxpress.ru/zxnet/zxnet.pc/5909			  |
-	| * boo_boo; Kladov, Vladimir (2006-03-29). "MEMPTR, Esoteric	  |
-	|   Register of the Zilog Z80 CPU".				  |
+	| * Kladov, Vladimir; Lomakin, Stanislav (2006-03-29). "MEMPTR,	  |
+	|   Esoteric Register of the Zilog Z80 CPU".			  |
 	|     * https://zx-pk.ru/showpost.php?p=43688			  |
 	|     * https://zx-pk.ru/attachment.php?attachmentid=2984	  |
 	|     * https://zx-pk.ru/showpost.php?p=43800			  |
@@ -2010,13 +2060,13 @@ INSN(in_a_vBYTE)
 
 	Q_0
 
-	/*--------------------------------------------------------------------.
-	| In "MEMPTR, Esoteric Register of the Zilog Z80 CPU", boo_boo says   |
-	| that MEMPTR is set to `((A << 8) | BYTE) + 1`. This causes a carry  |
-	| from the LSbyte of the port number to MEMPTRH if BYTE is 255, which |
-	| differs from all other instructions where MEMPTRH is set to A, but  |
-	| it has been verified on real hardware with the IN-MEMPTR test.      |
-	'====================================================================*/
+	/*-------------------------------------------------------------------.
+	| "MEMPTR, Esoteric Register of the Zilog Z80 CPU" says that MEMPTR  |
+	| is set to `((A << 8) | BYTE) + 1`. This causes a carry from the    |
+	| LSbyte of the port number to MEMPTRH if BYTE is 255, which differs |
+	| from all other instructions where MEMPTRH is set to A, but it has  |
+	| been verified on real hardware with the IN-MEMPTR test.	     |
+	'===================================================================*/
 	MEMPTR = (t = (zuint16)(((zuint16)A << 8) | FETCH((PC += 2) - 1))) + 1;
 
 	A = IN(t);
@@ -2086,6 +2136,7 @@ INSN(ed_prefix)
 								      \
 	if ((self->cycles += 4) >= self->cycle_limit)		      \
 		{						      \
+		Q_0;						      \
 		RESUME = Z80_RESUME_XY;				      \
 		return 0;					      \
 		}						      \
@@ -2123,7 +2174,7 @@ INSN(xy_cb_prefix)
 
 INSN(xy_xy)
 	{
-	ZInt16  *xy;
+	ZInt16	*xy;
 	zuint16 t;
 	zuint8	cycles;
 
@@ -2185,7 +2236,16 @@ INSN(xy_illegal)
 	}
 
 
-#ifdef Z80_WITH_Q
+/*----------------------------------------------------------------------------.
+| In 2026, Tony Brewer discovered that fetching a DDh or FDh prefix zeroes Q. |
+| Since the final instruction also modifies Q, this behavior is only emulated |
+| in the prefixed versions of `ccf/scf` and before exiting the emulation with |
+| a `Z80::resume` code equal to `Z80_RESUME_XY` or `Z80_RESUME_IM0_XY`.	      |
+|									      |
+| References:								      |
+| * https://stardot.org.uk/forums/viewtopic.php?p=481595#p481595	      |
+'============================================================================*/
+#if defined(Z80_WITH_QFF) || defined(Z80_WITH_Q)
 	INSN(xy_xcf)
 		{
 		Q_0
@@ -2214,6 +2274,12 @@ INSN(hook)
 
 
 /* MARK: - Instruction Function Tables */
+
+/*--------------------------------------------------------------------------.
+| NOTE: The `ld J,K` and `ld O,P` instructions whose source and destination |
+| registers are the same are no-ops, so they are emulated as `nop` for	    |
+| speed reasons. The exception is `ld h,h`, which is interpreted as a trap. |
+'==========================================================================*/
 
 #ifdef Z80_WITH_UNOFFICIAL_RETI
 #	define reti_retn reti
@@ -2322,14 +2388,14 @@ static Insn const xy_cb_insn_table[256] = {
 /*-----------------------------------------------------------------------.
 | On POWER-ON, the CPU zeroes PC, I and R, sets SP, IX, IY, AF, BC, DE,	 |
 | HL, AF', BC', DE' and HL' to FFFFh [1, 2], resets the interrupt enable |
-| flip-flops (IFF1 and IFF2) and selects interrupt mode 0 [3]. On Zilog  |
+| flip-flops (IFF1 and IFF2) and selects interrupt mode 0 [3]. On Zilog	 |
 | NMOS models, F is sometimes set to FDh (NF reset) [1].		 |
 |									 |
 | There is no information about the initial state of MEMPTR and Q, so	 |
 | they are assumed to be 0.						 |
 |									 |
 | References:								 |
-| 1. https://baltazarstudios.com/webshare/Z80-undocumented-behavior.htm  |
+| 1. https://baltazarstudios.com/webshare/Z80-undocumented-behavior.htm	 |
 | 2. https://worldofspectrum.org/forums/discussion/34574		 |
 | 3. Young, Sean (2005-09-18). "Undocumented Z80 Documented, The" v0.91, |
 |    p. 20.								 |
@@ -2647,6 +2713,7 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 				| * Zilog (1989-01). "Z80 Family Data Book", pp. 412-413.		|
 				| * Roshchin, Ivan (1998). "Undocumented Feature of the Z80 Processor". |
 				|     * https://zxpress.ru/article.php?id=7820				|
+				|     * http://code-zx.zxnet-archive.ru/id/465				|
 				|     * http://code-zx.zxnet-archive.ru/id/123456			|
 				'======================================================================*/
 #				ifdef Z80_WITH_ZILOG_NMOS_LD_A_IR_BUG
@@ -2654,7 +2721,11 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 						(self->data.uint16_array[0] & Z_UINT16_BIG_ENDIAN(Z_UINT16(0xFFF7)))
 						==			      Z_UINT16_BIG_ENDIAN(Z_UINT16(0xED57))
 					)
-						FLAGS = F & ~(zuint8)PF;
+#						ifdef Z80_WITH_QFF
+							F &= ~(zuint8)PF;
+#						else
+							FLAGS = F & ~(zuint8)PF;
+#						endif
 #				endif
 
 				/*-----------------------------------------------------------------------.
@@ -2710,18 +2781,18 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 						self->hook = Z_NULL;
 
 						/*-----------------------------------------------------------------------.
-						| The `Z80::fetch` callback is temporarily replaced with a trampoline    |
-						| that invokes `Z80::int_fetch`. This trampoline needs access to the     |
-						| callback pointer as well as the initial, non-incremented value of PC.  |
-						| To provide this, the value of `Z80::context` is temporarily replaced   |
-						| with a pointer to an `IM0` object that holds the real context and all  |
+						| The `Z80::fetch` callback is temporarily replaced with a trampoline	 |
+						| that invokes `Z80::int_fetch`. This trampoline needs access to the	 |
+						| callback pointer as well as the initial, non-incremented value of PC.	 |
+						| To provide this, the value of `Z80::context` is temporarily replaced	 |
+						| with a pointer to an `IM0` object that holds the real context and all	 |
 						| required data. As a consequence, other callbacks must also be replaced |
-						| with trampolines so that the real context can be passed to them.       |
-						|                                                                        |
-						| The main idea is that the instruction code invokes trampolines rather  |
-						| than callbacks. The trampoline assigned to `Z80::fetch` ignores the    |
-						| received fetch address and passes the initial, non-incremented value   |
-						| of PC to `Z80::int_fetch` instead.                                     |
+						| with trampolines so that the real context can be passed to them.	 |
+						|									 |
+						| The main idea is that the instruction code invokes trampolines rather	 |
+						| than callbacks. The trampoline assigned to `Z80::fetch` ignores the	 |
+						| received fetch address and passes the initial, non-incremented value	 |
+						| of PC to `Z80::int_fetch` instead.					 |
 						'=======================================================================*/
 						im0.z80	      = self;
 						im0.context   = CONTEXT;
@@ -2742,13 +2813,13 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 
 						/*-----------------------------------------------------------------------.
 						| `call`, `djnz`, `jr` and `rst` increment PC before pushing it onto the |
-						| stack or using it as the base address. This makes it necessary to      |
-						| decrement PC before executing any of these instructions so that the    |
-						| final address is correct. `jmp` and `ret` are handled here as well     |
-						| because in this case the pre-decrement has no effect and PC must not   |
-						| be corrected either after executing the instruction. This group of     |
-						| instructions is identified using a table of decrements. Note that      |
-						| `jmp (XY)`, `reti` and `retn` are prefixed and will be handled later.  |
+						| stack or using it as the base address. This makes it necessary to	 |
+						| decrement PC before executing any of these instructions so that the	 |
+						| final address is correct. `jmp` and `ret` are handled here as well	 |
+						| because in this case the pre-decrement has no effect and PC must not	 |
+						| be corrected either after executing the instruction. This group of	 |
+						| instructions is identified using a table of decrements. Note that	 |
+						| `jmp (XY)`, `reti` and `retn` are prefixed and will be handled later.	 |
 						'=======================================================================*/
 						if (im0_pc_decrement_table[ird])
 							{
@@ -2761,7 +2832,7 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 
 						/*---------------------------------------------------------------.
 						| Instructions with the CBh prefix are called directly from here |
-						| after fetching the opcode in the 2nd INTA. This bypasses the   |
+						| after fetching the opcode in the 2nd INTA. This bypasses the	 |
 						| `cb_prefix` function, so PC is never incremented.		 |
 						'===============================================================*/
 						else if (ird == 0xCB)
@@ -2826,6 +2897,7 @@ Z80_API zusize z80_run(Z80 *self, zusize cycles)
 								im0_advance_xy:
 								if ((self->cycles += 6) >= self->cycle_limit)
 									{
+									Q_0;
 									RESUME = Z80_RESUME_IM0_XY;
 									goto im0_finalize;
 									}

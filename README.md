@@ -448,7 +448,12 @@ If in doubt, read the [CMake documentation](https://cmake.org/documentation/) fo
 	The default is `NO`.
 
 * <span id="cmake_option_z80_with_q">**`-DZ80_WITH_Q=(YES|NO)`**</span>  
-	Build the implementation of [Q](https://worldofspectrum.org/forums/discussion/41704).  
+	Build the implementation of [Q](https://worldofspectrum.org/forums/discussion/41704) that treats this factor as a copy of the updated value of the F register, which allows emulating only those cases of undocumented behavior of the `ccf/scf` instructions found on Zilog CPU models.  
+	The default is `NO`.
+
+* <span id="cmake_option_z80_with_qff">**`-DZ80_WITH_QFF=(YES|NO)`**</span>  
+	Build the implementation of [Q](https://worldofspectrum.org/forums/discussion/41704) that treats this factor as a flip-flop, which allows emulating all known cases of undocumented behavior of the `ccf/scf` instructions.  
+	This option takes precedence over [`Z80_WITH_Q`](#cmake_option_z80_with_q).  
 	The default is `NO`.
 
 * <span id="cmake_option_z80_with_special_reset">**`-DZ80_WITH_SPECIAL_RESET=(YES|NO)`**</span>  
@@ -469,7 +474,7 @@ Package maintainers are encouraged to use at least the following options for the
 -DZ80_WITH_EXECUTE=YES
 -DZ80_WITH_FULL_IM0=YES
 -DZ80_WITH_IM0_RETX_NOTIFICATIONS=YES
--DZ80_WITH_Q=YES
+-DZ80_WITH_QFF=YES
 -DZ80_WITH_ZILOG_NMOS_LD_A_IR_BUG=YES
 ```
 
@@ -513,7 +518,7 @@ cmake \
 	-DZ80_WITH_EXECUTE=YES \
 	-DZ80_WITH_FULL_IM0=YES \
 	-DZ80_WITH_IM0_RETX_NOTIFICATIONS=YES \
-	-DZ80_WITH_Q=YES \
+	-DZ80_WITH_QFF=YES \
 	-DZ80_WITH_ZILOG_NMOS_LD_A_IR_BUG=YES \
 	..
 cmake --build . --config Release
@@ -524,7 +529,7 @@ cmake --install . --config Release --strip
 
 ## Running the tests
 
-The package includes a tool called [`test-Z80`](sources/test-Z80.c) that runs the most relevant [CP/M](https://en.wikipedia.org/wiki/CP/M) and [ZX Spectrum](https://en.wikipedia.org/wiki/ZX_Spectrum) versions of the [major test suites](#major_test_suites). Configure the build system with <code>-D[Z80_WITH_TESTING_TOOL](#cmake_option_z80_with_testing_tool)=YES</code> to enable its compilation and <code>-D[Z80_FETCH_TEST_FILES](#cmake_option_z80_fetch_test_files)=YES</code> to download the firmware and software required. Also note that the Z80 library must be built with <code>-D[Z80_WITH_Q](#cmake_option_z80_with_q)=YES</code> to be able to pass [Patrik Rak's tests](#zilog-z80-cpu-test-suite-by-patrik-rak).
+The package includes a tool called [`test-Z80`](sources/test-Z80.c) that runs the most relevant [CP/M](https://en.wikipedia.org/wiki/CP/M) and [ZX Spectrum](https://en.wikipedia.org/wiki/ZX_Spectrum) versions of the [major test suites](#major_test_suites). Configure the build system with <code>-D[Z80_WITH_TESTING_TOOL](#cmake_option_z80_with_testing_tool)=YES</code> to enable its compilation and <code>-D[Z80_FETCH_TEST_FILES](#cmake_option_z80_fetch_test_files)=YES</code> to download the firmware and software required. Also note that the Z80 library must be built with <code>-D[Z80_WITH_QFF](#cmake_option_z80_with_qff)=YES</code> or <code>-D[Z80_WITH_Q](#cmake_option_z80_with_q)=YES</code> to be able to pass [Patrik Rak's tests](#zilog-z80-cpu-test-suite-by-patrik-rak).
 
 Once you have built the package, type the following to run all tests:
 
@@ -560,7 +565,7 @@ cmake \
 	-DZ80_WITH_EXECUTE=YES \
 	-DZ80_WITH_FULL_IM0=YES \
 	-DZ80_WITH_IM0_RETX_NOTIFICATIONS=YES \
-	-DZ80_WITH_Q=YES \
+	-DZ80_WITH_QFF=YES \
 	-DZ80_WITH_ZILOG_NMOS_LD_A_IR_BUG=YES \
 	..
 cmake --build . --config Release
@@ -639,6 +644,7 @@ The optional features of the emulator mentioned in the "[Configure](#configure)"
 * **<code>#define [Z80_WITH_PARITY_COMPUTATION](#cmake_option_z80_with_parity_computation)</code>**
 * **<code>#define [Z80_WITH_PRECOMPUTED_DAA](#cmake_option_z80_with_precomputed_daa)</code>**
 * **<code>#define [Z80_WITH_Q](#cmake_option_z80_with_q)</code>**
+* **<code>#define [Z80_WITH_QFF](#cmake_option_z80_with_qff)</code>**
 * **<code>#define [Z80_WITH_SPECIAL_RESET](#cmake_option_z80_with_special_reset)</code>**
 * **<code>#define [Z80_WITH_UNOFFICIAL_RETI](#cmake_option_z80_with_unofficial_reti)</code>**
 * **<code>#define [Z80_WITH_ZILOG_NMOS_LD_A_IR_BUG](#cmake_option_z80_with_zilog_nmos_ld_a_ir_bug)</code>**

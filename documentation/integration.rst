@@ -102,7 +102,13 @@ The :ref:`optional features <introduction:Optional features>` of the emulator me
 
 .. c:macro:: Z80_WITH_Q
 
-   Enables the implementation of `Q <https://worldofspectrum.org/forums/discussion/41704>`_.
+   Enables the implementation of `Q <https://worldofspectrum.org/forums/discussion/41704>`_ that treats this factor as a copy of the updated value of the F register, which allows emulating the cases of undocumented behavior of the ``ccf/scf`` instructions found on Zilog CPU models.
+
+.. c:macro:: Z80_WITH_QFF
+
+   Enables the implementation of `Q <https://worldofspectrum.org/forums/discussion/41704>`_ that treats this factor as a flip-flop, which allows emulating all known cases of undocumented behavior of the ``ccf/scf`` instructions.
+
+   This macro takes precedence over :c:macro:`Z80_WITH_Q`.
 
 .. c:macro:: Z80_WITH_SPECIAL_RESET
 
