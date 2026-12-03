@@ -88,6 +88,10 @@
 
 #define Z80_MINIMUM_CYCLES_PER_STEP 4
 
+/** @brief Opcode of the <tt>call WORD</tt> instruction in the Z80 ISA. */
+
+#define Z80_CALL_WORD 0xCD
+
 /** @brief Opcode of the @c halt instruction in the Z80 ISA. */
 
 #define Z80_HALT 0x76
@@ -108,6 +112,10 @@
 /** @brief Opcode of the @c ret instruction in the Z80 ISA. */
 
 #define Z80_RET 0xC9
+
+/** @brief Same as <tt>@ref Z80_HOOK</tt>. */
+
+#define Z80_TRAP Z80_HOOK
 
 #define Z80_SF 128 /**< @brief Bitmask of the Z80 S flag.   */
 #define Z80_ZF  64 /**< @brief Bitmask of the Z80 Z flag.   */

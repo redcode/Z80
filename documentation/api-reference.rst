@@ -86,11 +86,13 @@ Limits
 Opcodes
 -------
 
+.. doxygendefine:: Z80_CALL_WORD
 .. doxygendefine:: Z80_HALT
 .. doxygendefine:: Z80_HOOK
 .. doxygendefine:: Z80_JP_WORD
 .. doxygendefine:: Z80_NOP
 .. doxygendefine:: Z80_RET
+.. doxygendefine:: Z80_TRAP
 
 Flags
 -----
