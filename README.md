@@ -448,11 +448,11 @@ If in doubt, read the [CMake documentation](https://cmake.org/documentation/) fo
 	The default is `NO`.
 
 * <span id="cmake_option_z80_with_q">**`-DZ80_WITH_Q=(YES|NO)`**</span>  
-	Build the implementation of [Q](https://worldofspectrum.org/forums/discussion/41704) that treats this factor as a copy of the updated value of the F register, which allows emulating only those cases of undocumented behavior of the `ccf/scf` instructions found on Zilog CPU models.  
+        Build the implementation of [Q](https://worldofspectrum.org/forums/discussion/41704) that treats this factor as a copy of the updated value of the F register, which allows emulating the undocumented behavior of the `ccf/scf` instructions found on Zilog and NEC NMOS processors.  
 	The default is `NO`.
 
 * <span id="cmake_option_z80_with_qff">**`-DZ80_WITH_QFF=(YES|NO)`**</span>  
-	Build the implementation of [Q](https://worldofspectrum.org/forums/discussion/41704) that treats this factor as a flip-flop, which allows emulating all known cases of undocumented behavior of the `ccf/scf` instructions.  
+        Build the implementation of [Q](https://worldofspectrum.org/forums/discussion/41704) that treats this factor as a flip-flop, which allows emulating the undocumented behavior of the `ccf/scf` instructions found on Zilog, NEC NMOS, and ST CMOS processors.  
 	This option takes precedence over [`Z80_WITH_Q`](#cmake_option_z80_with_q).  
 	The default is `NO`.
 

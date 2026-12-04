@@ -199,12 +199,12 @@ The second group of package-specific options configures the source code of the l
 
 .. option:: -DZ80_WITH_Q=(YES|NO)
 
-   Build the implementation of `Q <https://worldofspectrum.org/forums/discussion/41704>`_ that treats this factor as a copy of the updated value of the F register, which allows emulating only those cases of undocumented behavior of the ``ccf/scf`` instructions found on Zilog CPU models. |br| |nl|
+   Build the implementation of `Q <https://worldofspectrum.org/forums/discussion/41704>`_ that treats this factor as a copy of the updated value of the F register, which allows emulating the undocumented behavior of the ``ccf/scf`` instructions found on Zilog and NEC NMOS processors. |br| |nl|
    The default is ``NO``.
 
 .. option:: -DZ80_WITH_QFF=(YES|NO)
 
-   Build the implementation of `Q <https://worldofspectrum.org/forums/discussion/41704>`_ that treats this factor as a flip-flop, which allows emulating all known cases of undocumented behavior of the ``ccf/scf`` instructions. |br| |nl|
+   Build the implementation of `Q <https://worldofspectrum.org/forums/discussion/41704>`_ that treats this factor as a flip-flop, which allows emulating the undocumented behavior of the ``ccf/scf`` instructions found on Zilog, NEC NMOS, and ST CMOS processors. |br| |nl|
    This option takes precedence over :option:`Z80_WITH_Q<-DZ80_WITH_Q>`. |br| |nl|
    The default is ``NO``.
 

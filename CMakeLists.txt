@@ -146,16 +146,16 @@ NO)
 option(${PROJECT_NAME}_WITH_Q
 "${PROJECT_NAME}: \
 Build the implementation of Q that treats this factor as a copy of the \
-updated value of the F register, which allows emulating the cases of \
-undocumented behavior of the `ccf/scf` instructions found on Zilog CPU \
-models."
+updated value of the F register, which allows emulating the undocumented \
+behavior of the `ccf/scf` instructions found on Zilog and NEC NMOS \
+processors."
 NO)
 
 option(${PROJECT_NAME}_WITH_QFF
 "${PROJECT_NAME}: \
 Build the implementation of Q that treats this factor as a flip-flop, \
-which allows emulating all known cases of undocumented behavior of the \
-`ccf/scf` instructions."
+which allows emulating the undocumented behavior of the `ccf/scf` \
+instructions found on Zilog, NEC NMOS, and ST CMOS processors."
 NO)
 
 option(${PROJECT_NAME}_WITH_SPECIAL_RESET
