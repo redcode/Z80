@@ -696,7 +696,8 @@ This emulator has been used by the following projects (listed in alphabetical or
 * **[TileMap](https://simonowen.com/spectrum/tilemap/)** <sub>_by [Simon Owen](https://simonowen.com)_</sub> ⟩ [GitHub](https://github.com/simonowen/tilemap)
 * **<a href="https://eaw.app/tranzputer-fusionx">tranZPUter<sup>FusionX</sup></a>** <sub>_by [Philip Smart](https://eaw.app/contact)_</sub>
 * **z80cemu** <sub>_by [Eric Zhang](https://www.ecust.icu)_</sub> ⟩ [GitHub](https://github.com/ericzhang-debug/z80cemu)
-* **Zemu** <sub>_by [Jay Valentine](https://jayvalentine.github.io/)_</sub> ⟩ [GitHub](https://github.com/jayvalentine/zemu) · [RubyGems](https://rubygems.org/gems/zemu)
+* **Zemu** <sub>_by [Jay Valentine](https://jayvalentine.github.io)_</sub> ⟩ [GitHub](https://github.com/jayvalentine/zemu) · [RubyGems](https://rubygems.org/gems/zemu)
+* **[ZX TRACK](https://albertocsouto.github.io/zxtrack-fm1)** <sub>_by [Alberto Caamaño Souto](https://github.com/albertocsouto)_</sub> ⟩ [GitHub](https://github.com/albertocsouto/zxtrack-fm1)
 
 ## Thanks
 
