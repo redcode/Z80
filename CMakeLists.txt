@@ -371,6 +371,7 @@ if(${PROJECT_NAME}_WITH_STEP_TESTING_TOOL)
 	find_package(Z80InsnClock REQUIRED)
 
 	add_executable(step-test-${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/sources/step-test-Z80.c")
+	set_target_properties(step-test-${PROJECT_NAME} PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED NO)
 	target_link_libraries(step-test-${PROJECT_NAME} PRIVATE ${PROJECT_NAME} cjson Z80InsnClock)
 
 	target_compile_definitions(
@@ -390,6 +391,7 @@ if(${PROJECT_NAME}_WITH_TESTING_TOOL)
 	find_package(ZLIB   QUIET)
 
 	add_executable(test-${PROJECT_NAME} "${CMAKE_CURRENT_SOURCE_DIR}/sources/test-Z80.c")
+	set_target_properties(test-${PROJECT_NAME} PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED NO)
 	target_link_libraries(test-${PROJECT_NAME} PRIVATE ${PROJECT_NAME})
 
 	if(ZLIB_FOUND AND libzip_FOUND)
