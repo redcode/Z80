@@ -521,8 +521,8 @@ static Z_ALWAYS_INLINE void write_16b(Z80 *self, zuint16 address, zuint16 value)
 | From an emulation perspective, instructions that affect the flags copy the   |
 | final value of F to Q, whereas instructions that do not affect the flags     |
 | (including `ex af,af'`, `pop af`, internal NOPs and interrupt responses) set |
-| Q to 0. QFF is an alternative abstraction that models this information as a  |
-| virtual flip-flop and, unlike Q, makes it possible to know whether or not    |
+| Q to 0. QFF is an alternative implementation that models this information as |
+| a virtual flip-flop and, unlike Q, makes it possible to know whether or not  |
 | the previous instruction affected the flags when F is 0.		       |
 |									       |
 | The behavior of YF and XF in the `ccf/scf` instructions had been a mystery   |
@@ -567,7 +567,7 @@ static Z_ALWAYS_INLINE void write_16b(Z80 *self, zuint16 address, zuint16 value)
 |---+----------------------------------+-------------------+-------------------|
 | A | NEC NMOS and Zilog Z084000*PSC   | A.5		   | A.3	       |
 | B | Zilog, except Z084000*PSC	       | A.5 | (YQi ^ YFi) | A.3 | (XQi ^ XFi) |
-| C | ST CMOS (at least Z84C00HB6)     | QFF ? A.5 : YFi   | A.3	       |
+| C | ST CMOS (at least Z84C00HB6)     | QFFi ? A.5 : YFi  | A.3	       |
 |------------------------------------------------------------------------------|
 |									       |
 | Enabling `Z80_WITH_Q` emulates Q according to Patrik Rak's description; in   |
