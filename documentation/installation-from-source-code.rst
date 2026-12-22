@@ -14,11 +14,11 @@ Installation from source code
 
       \newline
 
-.. |cmake_option_install_component| replace:: ``--component``
-.. _cmake_option_install_component: https://cmake.org/cmake/help/latest/manual/cmake.1.html#cmdoption-cmake-install-component
-
 .. |cmake_option_build_config| replace:: ``--config``
 .. _cmake_option_build_config: https://cmake.org/cmake/help/latest/manual/cmake.1.html#cmdoption-cmake-build-config
+
+.. |cmake_option_install_component| replace:: ``--component``
+.. _cmake_option_install_component: https://cmake.org/cmake/help/latest/manual/cmake.1.html#cmdoption-cmake-install-component
 
 .. |cmake_option_install_strip| replace:: ``--strip``
 .. _cmake_option_install_strip: https://cmake.org/cmake/help/latest/manual/cmake.1.html#cmdoption-cmake-install-strip
