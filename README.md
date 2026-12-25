@@ -692,6 +692,7 @@ This emulator has been used by the following projects (listed in alphabetical or
 * **[Smemu6](https://sch-lika.github.io/smemu6)** <sub>_by [Marcel Prisi](https://github.com/Sch-LikA)_</sub> ⟩ [GitHub](https://github.com/Sch-LikA/smemu6)
 * **Spec** <sub>_by [Oleg Latov](https://github.com/olatov)_</sub> ⟩ [GitHub](https://github.com/olatov/spec)
 * **[SpeccyP](https://t.me/c/ZX_MURMULATOR/241406)** <sub>_by [Constantin](https://github.com/billgilbert7000)_</sub> ⟩ [GitHub](https://github.com/billgilbert7000/SpeccyP)
+* **[Spectral](https://r-lyeh.github.io/Spectral.html)** <sub>_by [Mario Rodríguez Palomino](https://github.com/r-lyeh)_</sub> ⟩ [GitHub](https://github.com/r-lyeh/Spectral)
 * **[The Second-Worst ZX Spectrum Emulator in the World](https://fuzzix.org/building-the-secondworst-zx-spectrum-emulator-in-the-world-with-perl)** <sub>_by [John Barrett](https://fuzzix.org/about)_</sub> ⟩ [GitHub Gist](https://gist.github.com/jbarrett/1dbcbd92d08af2f089bf6baff5cf065b)
 * **[tihle](https://www.taricorp.net/2020/introducing-tihle/)** <sub>_by [Peter Marheine](https://www.taricorp.net/about/)_</sub> ⟩ [GitHub](https://github.com/tari/tihle) · [GitLab](https://gitlab.com/taricorp/tihle)
 * **[TileMap](https://simonowen.com/spectrum/tilemap/)** <sub>_by [Simon Owen](https://simonowen.com)_</sub> ⟩ [GitHub](https://github.com/simonowen/tilemap)
